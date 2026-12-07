@@ -1,60 +1,53 @@
-# Libuv async IO
+# libuv and async I/O
 
-> **Node JS** Event driven architecture, capable of asynchronous I/O
-> Javascript is synchronous single threaded language, means line by line execution on single threaded v8
+Node is event-driven and can overlap I/O. The JavaScript you write still runs on **one call stack**. Only one JavaScript function is executing at a time. Async code does not mean the main thread runs two pieces of JavaScript at once.
 
-## Cafe
+The host makes the overlap possible. V8 has no file system and no clock. `fs`, `http`, and `setTimeout` come from Node, and the cross-platform I/O library under those APIs is libuv.
 
-- **Coke** 0 min, **Pizza** 10 min **noodles** 5 min
+## The café
 
-1. Synchronous way a->b->c->d->e
-   A = Coke 0
-   B = noddles 5
-   C = Pizza 15
-   D = Coke 15
-   E = Noodles 20
+Coke takes 0 minutes, noodles take 5, pizza takes 10. Five orders arrive: coke, noodles, pizza, coke, noodles.
 
-2. Asynchronous way a->d->b->c->e
+A synchronous kitchen finishes each order before starting the next.
 
-- Waiting area BCE
+| Order | Ready at |
+| :-- | --: |
+| Coke | 0 min |
+| Noodles | 5 min |
+| Pizza | 15 min |
+| Coke | 15 min |
+| Noodles | 20 min |
 
-  A = Coke 0
-  B = noddles 5
-  C = Pizza 10
-  D = Coke 0
-  E = Noodles 10 (second)
+The last plate leaves at 20 minutes.
 
-> Javascript is synchronous but help of Node JS super power work as async way
+An asynchronous kitchen starts every order that can cook at the same time, and the person at the counter is free to take the next order.
 
-## V8 JS engine
+| Order | Ready at |
+| :-- | --: |
+| Both cokes | 0 min |
+| Both noodles | 5 min |
+| Pizza | 10 min |
 
-1. **Call stack** in which Global execution context other function execution context will push and pop here
-2. **Memory Heap** => stores variable and function here
-3. **Garbage Collector** => Clear memory for unused variable
+The last plate leaves at 10 minutes. The counter was never blocked waiting for the oven. That is the shape of non-blocking I/O: the main thread starts the work, goes on to the next line, and runs a callback when the result is ready.
 
-### Two operations
+## What V8 contributes
 
-1.  Simple calculation offers (sync task)
-2.  File read, DB and Http call
+V8 gives JavaScript three things that matter here.
 
-- Javascript engine does not wait for anything, it does not have time concept
-- Node js gives super power to javascript to interact with OS
+1. A **call stack**. The running function is on top. When it returns, it is popped.
+2. A **heap**, where objects live.
+3. A **garbage collector**, which frees memory that is no longer reachable.
 
-## Libuv
+V8 will happily add numbers all day. It will not wait on a socket by itself, and it does not implement `setTimeout`. If the main thread calls a synchronous API such as `fs.readFileSync`, V8 stays on that call until the operating system returns, and nothing else in the program runs.
 
-1. gives power to JS
-2. Multi platform, C library, provides support for async I/O based on event loop
-3. Makes async IO task simple for V8(C++)
-4. Javascript High-level code to connect OS need C so **libuv** in c, talks with OS
-5. Middleware between Javascript and OS
-6. It has Thread pool, Event Loop
-7. [Reference](https://github.com/nodejs/node/tree/main/deps/uv)
-   ![Libuv](../img/libuv.png)
-   ![Libuv](../img/libuv-operation.png)
+## What libuv contributes
 
-### Operation
+libuv is a C library. Node embeds it (`deps/uv` in the Node repository). It is the portable layer between Node and the operating system.
 
-- When Async task comes it registers in Libuv with call back function
-- Javascript moves next line and so on and perform sync/simple operation
-- After task function of async done in libuv will return, callback function will go in call stack and same for other operation
-- Async IO (Non Blocking IO) not blocks main thread (V8 call stack)
+- It runs the **event loop**.
+- It owns a small **thread pool** for work the operating system cannot signal asynchronously.
+- It exposes timers, files, TCP, UDP, pipes, and child processes in one API on Windows, macOS, and Linux.
+
+Network sockets do not each get a thread. libuv asks the kernel to watch them (IOCP on Windows, epoll on Linux, kqueue on macOS). The thread pool is a separate, smaller tool. Chapter 10 draws that line.
+
+When an async Node API finishes, libuv queues the callback. The callback runs on the main thread only after the call stack is clear and its event-loop phase is due. Async I/O does not block that main thread. Synchronous I/O does.

@@ -1,46 +1,73 @@
-# Routing & Request handlers
+# Routing and request handlers
 
-## Sequence of routes
+Express tests routes in the order they were registered. The first match runs. If that handler sends a response and does not call `next()`, later routes never see the request.
 
-- Sequence 1
+## Why `app.use("/")` swallows everything
 
-1. app.use("/", ...) => will match any route
-2. app.use("/hello", ...) => will match any route like /hello, /hello/abc
-3. app.use("/test", ...) => will match any route like /test, /test/abc
+`app.use` matches by path prefix, for every HTTP method.
 
-- Sequence 2
+- `app.use("/")` matches every path, because every path starts with `/`.
+- `app.use("/hello")` matches `/hello` and `/hello/anything`.
+- `app.use("/test")` matches `/test` and `/test/anything`.
 
-1. app.use("/hello", ...) => will match any route like /hello, /hello/abc
-2. app.use("/test", ...) => will match any route like /test, /test/abc
-3. app.use("/", ...) => will match any route
-
-- Express gives first matches routes
-- Routes order matters
-- in first sequence 2nd and 3rd route will not hit because "/" presents at starts
-
-## Routes handling
-
-1. if same route for use, get, post, delete then use will hit as it has first
-2. app.get("/ab?c") work for ac and abc; ? for skip/optional b
-3. app.get("/a(bc)?d") work for ad and abcd; ? for skip/optional bc
-4. app.get("/a(bc)+d") work for abcd and abcbcd; ? for multiple occurrence bc
-5. app.get("/ab+c") work for abc and abbc; ? for multiple occurrence of b
-6. app.get("/ ab*cd") work for abcd and abbcd, abdsfsdfcd; ? ab*cd is any between ab and cd will work
-7. regix also works
-
-## Route Parameters
-
-- Request Query
+Put the catch-all last.
 
 ```js
-// home?name=abc&age=5
-console.log(req.query);
-```
-
-- Request Query Params for dynamic routes
-
-```js
-app.get("/list/:id/:name", (req, res) => {
-  res.json(req.params);
+app.use("/hello", (req, res) => {
+  res.send("hello");
+});
+app.use("/test", (req, res) => {
+  res.send("test");
+});
+app.use("/", (req, res) => {
+  res.send("everything else");
 });
 ```
+
+Registered in the other order, a `/` handler that sends a response handles `/hello` too, and the later routes are dead code.
+
+`app.use` does not beat `app.get` because of the method. It beats `app.get` only when it was registered earlier and did not call `next()`. A `GET` handler registered first still runs first for a GET request.
+
+## Path patterns in Express 4
+
+Express 4 compiles these strings with path-to-regexp. Express 5 uses a different wildcard syntax. Stay with the Express 4 reading here.
+
+| Pattern | Matches |
+| :-- | :-- |
+| `/ab?c` | `/ac` and `/abc`. `?` makes the previous character optional |
+| `/ab+c` | `/abc`, `/abbc`, `/abbbc`. `+` means one or more of the previous character |
+| `/ab*cd` | `/abcd`, `/abRANDOMcd`. `*` matches any characters in between |
+| `/a(bc)?d` | `/ad` and `/abcd`. The group `bc` is optional |
+| `/a(bc)+d` | `/abcd`, `/abcbcd`. One or more repeats of the group |
+
+`+` and `*` are not both "the `?` character." Each symbol has its own meaning.
+
+A real regular expression works as the path:
+
+```js
+app.get(/user/, (req, res) => {
+  res.send("matched user");
+});
+```
+
+## Query string and route parameters
+
+These are different objects.
+
+```js
+// GET /search?name=abc&age=5
+app.get("/search", (req, res) => {
+  res.json(req.query); // { name: "abc", age: "5" }
+});
+```
+
+`req.query` comes from the `?` string. Values arrive as strings.
+
+```js
+// GET /list/42/ada
+app.get("/list/:id/:name", (req, res) => {
+  res.json(req.params); // { id: "42", name: "ada" }
+});
+```
+
+`req.params` comes from the `:` segments in the path. Calling both of these "query params" hides the split. Query is `req.query`. Route parameters are `req.params`.

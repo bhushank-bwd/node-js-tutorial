@@ -1,24 +1,32 @@
-# Deep dive into Node JS github repo.
+# How Node wraps a CommonJS module
 
-- All codes in module wrapped in function, so it scoped to that function. We Can't access them
-- Node JS wrap code in IIFE i.e Immediately Invoked Function Expression before giving it to V8. It keep privacy means variable and function are safe
-- `How are variable and function private in different module` => due to IIFE & require (wrapping code)
-- `how do you get access to module.exports` =? IIFE has **_module_** & **_require_** parameter which is given by Node JS
+Before V8 runs a CommonJS file, Node wraps the source in a function and calls it. Variables and function declarations stay inside that function, so two files can both declare `sum` and not collide.
+
+The wrapper Node actually uses has five parameters:
 
 ```js
-(function (module, require) {
-  require("");
-  // code
-  module.exports = {};
-})();
+(function (exports, require, module, __filename, __dirname) {
+  // your file is placed here
+});
 ```
 
-- IIFE works
-  ![iife](../img/iife.png)
-- 5th => Node caches all requires and return from cache instead of iife again
+That is why a CommonJS file can use `require`, `module`, `exports`, `__filename`, and `__dirname` without importing them. Node passes them in. `module.exports` is how a value leaves the wrapper: the caller keeps the same `module` object and reads `.exports` after the function returns.
 
-- References
+ES modules are not wrapped this way. They do not receive `__filename`, `__dirname`, or `require`. Use `import.meta.url` there, and `import` or `import()`.
 
-1. [SetTimeout](https://github.com/nodejs/node/blob/main/lib/timers/promises.js)
-2. [V8](https://github.com/nodejs/node/tree/main/deps/v8)
-3. [uv](https://github.com/nodejs/node/tree/main/deps/uv)
+## The module cache
+
+Node caches CommonJS modules in `require.cache`, keyed by the absolute filename. The first `require` runs the wrapper. A later `require` of the same file returns the same `exports` object and does not run the file again.
+
+That cache is why a module's top-level code logs once, and why mutable exports are shared by every consumer.
+
+## Where this lives in the Node repo
+
+| Piece | Location |
+| :-- | :-- |
+| `setTimeout` | `lib/timers.js` |
+| Promise timers (`setTimeout` from `node:timers/promises`) | `lib/timers/promises.js` |
+| V8 | `deps/v8` |
+| libuv | `deps/uv` |
+
+`lib/timers/promises.js` is only the promise-based API. The timer implementation used by a normal `setTimeout(fn, delay)` call is `lib/timers.js`, and the wait itself is scheduled by libuv.

@@ -1,40 +1,86 @@
-# Libuv event Loop
+# The libuv event loop
 
-## Libuv Components
+libuv runs one loop that decides when callbacks may enter the V8 call stack. There is not a single callback queue. Each phase has its own queue. The loop never interrupts running JavaScript. It only takes the next callback when the stack is empty.
 
-1. Event Loop
-2. Callback Queue
-3. Thread Pool
+## Phases
 
-- Asynchronous I/O (Non Blocking I/O) only done by Libuv
+Node documents the loop in this order. `uv_run` walks it on every iteration.
 
-> Libuv async task returns response but if V8 (main thread) is not free or busy then this task kept in Callback Queue of Libuv. After V8 CallStack become free or ideal then task push in CallStack of V8 from Callback Queue of Libuv
+1. **Timers.** `setTimeout` and `setInterval` callbacks whose delay has elapsed.
+2. **Pending callbacks.** A few system operations deferred from the previous iteration, such as some TCP errors.
+3. **Idle and prepare.** Internal libuv work. Application code does not schedule these.
+4. **Poll.** Wait for new I/O, and run completed I/O callbacks such as `fs.readFile`.
+5. **Check.** `setImmediate` callbacks.
+6. **Close callbacks.** For example, a socket `'close'` event.
 
-> Event Loop of Libuv always keep checking that CallStack of V8 & done above steps. Event Loop moves Callback queue to CallStack in correct time and correct order
+If the loop has nothing else to do, it waits in the poll phase until I/O arrives or the next timer is due. That wait is why an idle Node process does not spin the CPU. If a `setImmediate` is queued, poll does not block, because the check phase still has work.
 
-## Event Loop
+<div class="phases">
+  <div><b>1</b> Timers</div>
+  <div><b>2</b> Pending</div>
+  <div><b>3</b> Idle, prepare</div>
+  <div><b>4</b> Poll</div>
+  <div><b>5</b> Check · setImmediate</div>
+  <div><b>6</b> Close</div>
+</div>
 
-- 4 phases
+A four-step list of "timers, poll, setImmediate, close" drops pending callbacks and the internal idle/prepare phase. Those two are easy to ignore in app code, and wrong to delete from the model.
 
-1. Timer(setTimeOut and SetInterval)
-2. Poll (I/O Callback)
-3. setImmediate
-4. Close (Cleanup, socket close)
+## `nextTick` and Promises
 
-> Keep checking for V8 CallStack, and for respective phase particular callback task executed
+`process.nextTick` and promise reactions are not phases of the libuv loop.
 
-![](../img/event-loop-1.png)
+After the current JavaScript finishes, and again after each phase's callbacks, Node drains queues in this order:
 
-> before every Phase EV follows process.nextTick and promise Callback then go inside phase
+1. The whole **`process.nextTick` queue**, including `nextTick` callbacks that were scheduled by `nextTick` callbacks.
+2. The **microtask queue**, which is where resolved and rejected Promises run.
 
-![](../img/event-loop-2.png)
+Then the loop continues. `nextTick` always runs before Promises scheduled in the same turn. A promise does not jump ahead of an already queued `nextTick`.
 
-- All phase in callBack queue only when call-stack is free
+## What the samples print
 
-## Check all example
+The files are in `js/01-09 Libuv-event-loop/`. Synchronous lines always print first.
 
-## Other
+`event-loop-2.js` shows the queue order before any phase runs:
 
-> Event Loop in browser and Node JS different frome eachother
+```text
+a= 100
+Last line of the file.
+process.nextTick
+Promise
+Timer expired
+File Reading CB
+setImmediate
+```
 
-> **Semi-infinite loop** IF EL is Ideal then it waits at poll phase
+`event-loop-4.js` shows that a `nextTick` scheduled from inside `nextTick` still runs before the promise:
+
+```text
+Last line of the file.
+nextTick
+ inner nextTick
+Promise
+Timer expired
+File Reading CB
+setImmediate
+```
+
+`event-loop-3.js` schedules more work from inside the file callback. That callback runs in the poll phase. From there, `nextTick` runs before the loop moves on, `setImmediate` runs in the check phase of this same iteration, and `setTimeout(0)` waits for the timers phase of the **next** iteration.
+
+```text
+Last line of the file.
+nextTick
+Promise
+Timer expired
+File Reading CB
+2nd nextTick
+setImmediate
+ 2nd setImmediate
+2nd timer
+```
+
+Top-level `setTimeout(0)` and top-level `setImmediate` do not have a guaranteed order relative to each other. Node's own documentation says that race depends on how long the process has been alive. Inside an I/O callback the order is stable: `setImmediate` runs before a `setTimeout(0)` scheduled in that same callback.
+
+## Browser loops are a different design
+
+Browsers also have a call stack, microtasks, and a queue of tasks. They add rendering, and they have no libuv phases, no `setImmediate`, and no `process.nextTick`. `setTimeout`, Promises, and I/O do not line up the same way in a page and in Node. Learning one loop does not teach the other diagram for free.

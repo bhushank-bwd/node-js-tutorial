@@ -1,26 +1,41 @@
-# Deep dive into v8 JS engine
+# Inside the V8 engine
 
-## Code parsing
+## From source to something that can run
 
-- [AST](https://astexplorer.net/)
-- [AST Example](../js/01-08-Deep-dive-into-v8-JS-engine/ast.json)
-- ![Image](../img/code-parsing.png)
+V8 parses the file into an abstract syntax tree. [astexplorer.net](https://astexplorer.net/) shows the tree for a snippet. A syntax error means the parser could not build that tree, so the file never starts.
 
-  > Follow above diagram to check code parsing in compilation
+<div class="pipeline" aria-label="V8 compilation pipeline">
+  <span>Source</span>
+  <i>→</i>
+  <span>AST</span>
+  <i>→</i>
+  <span>Ignition bytecode</span>
+  <i>→</i>
+  <span>Execute</span>
+</div>
 
-- **Syntax error** When your code can't generate AST then it throws syntax error
+<div class="pipeline" aria-label="Optimization pipeline">
+  <span>Hot function</span>
+  <i>→</i>
+  <span>TurboFan</span>
+  <i>→</i>
+  <span>Machine code</span>
+  <i>→</i>
+  <span>Deopt back to Ignition if a guess fails</span>
+</div>
 
-![complier interpreter difference](../img/complier-interpreter-difference.png)
+JavaScript is not shipped as a single ahead-of-time binary, and it is not turned into C++. V8 uses just-in-time compilation.
 
-> **Just-in-Time Compilation/Compiler (JIT)** -> Javascript has both compiler and and interpreter
+- **Ignition** compiles the AST to bytecode and interprets it. The first calls of a function go through Ignition.
+- **TurboFan** watches for hot code, functions and loops that keep running with a stable shape, and compiles that bytecode to optimized machine code.
+- If a later call breaks the assumption, TurboFan **deoptimizes**. Execution falls back to Ignition, and V8 can try again with a wider assumption.
 
-- V8 has Ignition Interpreter AST => byteCode => Execution
-- Turbofan complier works behind scene
-- Hot Code -> Turbofan complier -> optimized -> machine code (may be for repeated code)
-- eg sum(10,5) need complier, sum(20,10) fast execution , sum(20,15) fast execution but sum("a","B") optimize fails -> Ignition Interpreter again interpret code (for optimization)
+`sum(10, 5)` on a cold function is interpreted. After many numeric calls, TurboFan can emit machine code that assumes numbers. `sum("a", "b")` then fails that assumption. V8 deoptimizes rather than returning a wrong answer. The next numeric calls may be fast again once a new optimized version exists.
 
-## reference
+Interpreters and compilers are both in this picture. Ignition interprets bytecode. TurboFan compiles hot bytecode to machine code. The old "JavaScript is only an interpreted language" line does not describe V8.
+
+## References
 
 - [Just-in-time compilation](https://en.wikipedia.org/wiki/Just-in-time_compilation)
-- [Ignition and Turbofan](https://v8.dev/blog/launching-ignition-and-turbofan)
-- [V8 compiler](https://github.com/v8/v8/tree/main/src/compiler)
+- [Launching Ignition and TurboFan](https://v8.dev/blog/launching-ignition-and-turbofan)
+- V8 compiler source: `src/compiler` in the V8 repository

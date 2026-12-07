@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Node.js Notes</title>
+  <style>
+    @page { size: A4; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: white;
+      color: #2a211c;
+      font-family: "Segoe UI", Calibri, sans-serif;
+      font-size: 10.6pt;
+      line-height: 1.46;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .cover {
+      min-height: 260mm;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(249, 115, 22, 0.35), transparent 42%),
+        linear-gradient(165deg, #2a1b14 0%, #1a120e 55%, #3b2416 100%);
+      color: #fff8f3;
+      border-radius: 7mm;
+      padding: 18mm 16mm 16mm 18mm;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 7mm;
+      background: linear-gradient(#fb923c, #c2410c);
+    }
+    .eyebrow, .kicker {
+      margin: 0 0 3mm;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #fb923c;
+    }
+    .cover h1 {
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-weight: normal;
+      font-size: 68pt;
+      line-height: 0.88;
+      letter-spacing: -0.045em;
+      margin: 10mm 0 6mm;
+      color: #fff8f3;
+    }
+    .cover .deck {
+      max-width: 130mm;
+      font-size: 14pt;
+      line-height: 1.4;
+      color: #fed7aa;
+      margin: 0 0 12mm;
+    }
+    .cover-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3mm;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .cover-pills li {
+      border: 1px solid rgba(253, 186, 116, 0.7);
+      border-radius: 999px;
+      padding: 2mm 4mm;
+      color: #ffedd5;
+      font-size: 10pt;
+    }
+    .cover-foot {
+      position: absolute;
+      left: 18mm;
+      right: 16mm;
+      bottom: 14mm;
+      display: flex;
+      justify-content: space-between;
+      gap: 8mm;
+      color: #fdba74;
+      font-size: 9.5pt;
+      border-top: 1px solid rgba(253, 186, 116, 0.35);
+      padding-top: 4mm;
+    }
+    .toc, .part, .chapter { break-before: page; }
+    .toc h1, .part h1, .chapter h1 {
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-weight: normal;
+      letter-spacing: -0.03em;
+      color: #1c1410;
+      line-height: 1.12;
+    }
+    .toc h1 { font-size: 32pt; margin: 0 0 8mm; }
+    .toc-group { margin: 0 0 7mm; }
+    .toc-group h2 {
+      margin: 0 0 2mm;
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-size: 13pt;
+      font-weight: normal;
+      color: #c2410c;
+      border-bottom: 1.5px solid #fed7aa;
+      padding-bottom: 1.5mm;
+    }
+    .toc-row {
+      display: flex;
+      gap: 4mm;
+      align-items: baseline;
+      text-decoration: none;
+      color: #2a211c;
+      padding: 1.6mm 0;
+      border-bottom: 1px solid #fff1e6;
+    }
+    .toc-num {
+      color: #ea580c;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      width: 8mm;
+    }
+    .part {
+      min-height: 260mm;
+      background: #fff7ed;
+      border-radius: 7mm;
+      padding: 22mm 16mm;
+      position: relative;
+      overflow: hidden;
+    }
+    .part::after {
+      content: "";
+      position: absolute;
+      right: -20mm;
+      bottom: -30mm;
+      width: 90mm;
+      height: 90mm;
+      border-radius: 50%;
+      background: #ffedd5;
+    }
+    .part h1 {
+      font-size: 48pt;
+      margin: 6mm 0;
+      position: relative;
+    }
+    .part .deck {
+      position: relative;
+      max-width: 140mm;
+      font-size: 13pt;
+      color: #6b5344;
+      margin-bottom: 10mm;
+    }
+    .part-list {
+      position: relative;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .part-list li {
+      display: flex;
+      gap: 4mm;
+      padding: 1.8mm 0;
+      border-top: 1px solid #fed7aa;
+      font-size: 11pt;
+    }
+    .part-list span {
+      color: #ea580c;
+      font-weight: 700;
+      width: 8mm;
+    }
+    .chapter h1 { font-size: 24pt; margin: 0 0 3.5mm; }
+    .chapter h2 {
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-weight: normal;
+      font-size: 15pt;
+      margin: 5.5mm 0 2mm;
+      padding-bottom: 1.2mm;
+      border-bottom: 1.5px solid #fed7aa;
+      break-after: avoid;
+    }
+    .chapter h3 {
+      font-size: 12pt;
+      margin: 4.5mm 0 1.4mm;
+      color: #9a3412;
+      break-after: avoid;
+    }
+    p { margin: 0 0 2.3mm; }
+    a { color: #c2410c; text-decoration: none; }
+    strong { font-weight: 680; }
+    ul, ol { margin: 0 0 2.6mm; padding-left: 5.2mm; }
+    li { margin: 0.4mm 0; }
+    li::marker { color: #ea580c; }
+    blockquote {
+      margin: 3.5mm 0;
+      padding: 2.5mm 4mm;
+      background: #fff7ed;
+      border-left: 3.5px solid #f97316;
+      color: #3f2e24;
+    }
+    blockquote p:last-child { margin-bottom: 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2.4mm 0 4mm;
+      font-size: 9.4pt;
+      line-height: 1.38;
+      break-inside: avoid;
+    }
+    th {
+      background: #ea580c;
+      color: white;
+      text-align: left;
+      font-weight: 650;
+      padding: 2.2mm 2.6mm;
+    }
+    td {
+      padding: 2.1mm 2.6mm;
+      border-bottom: 1px solid #fed7aa;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #fff7ed; }
+    .codeblock { margin: 2.2mm 0 3.4mm; break-inside: avoid; }
+    .codelang {
+      display: inline-block;
+      background: #ea580c;
+      color: white;
+      font-size: 7.5pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.6mm 2mm 0.4mm;
+      border-radius: 1.5mm 1.5mm 0 0;
+    }
+    pre {
+      margin: 0;
+      background: #2a211c;
+      color: #fff7ed;
+      border-radius: 0 3mm 3mm 3mm;
+      padding: 2.6mm 3.2mm;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 8.35pt;
+      line-height: 1.42;
+      border-left: 3.5px solid #f97316;
+    }
+    code {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 0.92em;
+    }
+    p code, li code, td code, h1 code, h2 code, h3 code {
+      background: #ffedd5;
+      color: #9a3412;
+      padding: 0.1mm 1.1mm;
+      border-radius: 1mm;
+    }
+    pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+    .hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: #fdba74; }
+    .hljs-string, .hljs-attr { color: #86efac; }
+    .hljs-number, .hljs-literal { color: #fcd34d; }
+    .hljs-comment { color: #a8a29e; font-style: italic; }
+    .hljs-title, .hljs-title.function_, .hljs-name { color: #fff7ed; }
+    .hljs-params, .hljs-property { color: #ffedd5; }
+    .hljs-meta { color: #fdba74; }
+    .pipeline, .phases { break-inside: avoid; }
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8mm;
+      align-items: center;
+      margin: 3mm 0 4mm;
+    }
+    .pipeline span {
+      background: white;
+      border: 1.5px solid #fdba74;
+      border-radius: 999px;
+      padding: 1.2mm 3mm;
+      font-size: 9.5pt;
+    }
+    .pipeline i { color: #ea580c; font-style: normal; font-weight: 700; }
+    .phases {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2.4mm;
+      margin: 3mm 0 5mm;
+    }
+    .phases div {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 3mm;
+      padding: 2.6mm 3mm;
+      font-size: 10pt;
+    }
+    .phases b {
+      display: inline-block;
+      background: #ea580c;
+      color: white;
+      width: 5.2mm;
+      height: 5.2mm;
+      line-height: 5.2mm;
+      text-align: center;
+      border-radius: 50%;
+      font-size: 8pt;
+      margin-right: 1.6mm;
+    }
+    h1, h2, h3, p, li, blockquote, .pipeline, .phases { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+    p, li { orphans: 3; widows: 3; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <p class="eyebrow">Study notes · corrected</p>
+    <h1>Node.js</h1>
+    <p class="deck">The runtime, the event loop, and the DevTinder API. Written as notes you can study from, with the wrong turns taken out.</p>
+    <ul class="cover-pills">
+      <li>Season 1 · The runtime</li>
+      <li>Season 2 · DevTinder</li>
+      <li>20 chapters</li>
+    </ul>
+    <div class="cover-foot">
+      <span>V8 · libuv · Express 4 · Mongoose 8</span>
+      <span>Orange edition</span>
+    </div>
+  </section>
+  <section class="toc">
+    <p class="kicker">Contents</p>
+    <h1>What's inside</h1>
+    <section class="toc-group">
+        <h2>Season 1 · The runtime</h2>
+        <a class="toc-row" href="#chapter-01">
+              <span class="toc-num">01</span>
+              <span class="toc-name">Introduction to Node.js</span>
+            </a><a class="toc-row" href="#chapter-02">
+              <span class="toc-num">02</span>
+              <span class="toc-name">JavaScript on the server</span>
+            </a><a class="toc-row" href="#chapter-03">
+              <span class="toc-num">03</span>
+              <span class="toc-name">Let's write code</span>
+            </a><a class="toc-row" href="#chapter-04">
+              <span class="toc-num">04</span>
+              <span class="toc-name">Modules in Node.js</span>
+            </a><a class="toc-row" href="#chapter-05">
+              <span class="toc-num">05</span>
+              <span class="toc-name">How Node wraps a CommonJS module</span>
+            </a><a class="toc-row" href="#chapter-06">
+              <span class="toc-num">06</span>
+              <span class="toc-name">libuv and async I/O</span>
+            </a><a class="toc-row" href="#chapter-07">
+              <span class="toc-num">07</span>
+              <span class="toc-name">Sync, async, and `setTimeout(0)`</span>
+            </a><a class="toc-row" href="#chapter-08">
+              <span class="toc-num">08</span>
+              <span class="toc-name">Inside the V8 engine</span>
+            </a><a class="toc-row" href="#chapter-09">
+              <span class="toc-num">09</span>
+              <span class="toc-name">The libuv event loop</span>
+            </a><a class="toc-row" href="#chapter-10">
+              <span class="toc-num">10</span>
+              <span class="toc-name">The libuv thread pool</span>
+            </a><a class="toc-row" href="#chapter-11">
+              <span class="toc-num">11</span>
+              <span class="toc-name">Databases, SQL, and NoSQL</span>
+            </a>
+      </section>
+<section class="toc-group">
+        <h2>Season 2 · DevTinder</h2>
+        <a class="toc-row" href="#chapter-12">
+              <span class="toc-num">12</span>
+              <span class="toc-name">Architecture</span>
+            </a><a class="toc-row" href="#chapter-13">
+              <span class="toc-num">13</span>
+              <span class="toc-name">DevTinder: features and design</span>
+            </a><a class="toc-row" href="#chapter-14">
+              <span class="toc-num">14</span>
+              <span class="toc-name">Creating the Express server</span>
+            </a><a class="toc-row" href="#chapter-15">
+              <span class="toc-num">15</span>
+              <span class="toc-name">Routing and request handlers</span>
+            </a><a class="toc-row" href="#chapter-16">
+              <span class="toc-num">16</span>
+              <span class="toc-name">Middleware and error handlers</span>
+            </a><a class="toc-row" href="#chapter-17">
+              <span class="toc-num">17</span>
+              <span class="toc-name">Mongoose connection, schema, and models</span>
+            </a><a class="toc-row" href="#chapter-18">
+              <span class="toc-num">18</span>
+              <span class="toc-name">The API and Mongoose writes</span>
+            </a><a class="toc-row" href="#chapter-19">
+              <span class="toc-num">19</span>
+              <span class="toc-name">Validation and sanitization</span>
+            </a><a class="toc-row" href="#chapter-20">
+              <span class="toc-num">20</span>
+              <span class="toc-name">Hashing passwords</span>
+            </a>
+      </section>
+  </section>
+  <section class="part">
+        <p class="eyebrow">Season 1</p>
+        <h1>The runtime</h1>
+        <p class="deck">How Node runs JavaScript, and what V8 and libuv each own.</p>
+        <ol class="part-list">
+          <li><span>01</span>Introduction to Node.js</li><li><span>02</span>JavaScript on the server</li><li><span>03</span>Let's write code</li><li><span>04</span>Modules in Node.js</li><li><span>05</span>How Node wraps a CommonJS module</li><li><span>06</span>libuv and async I/O</li><li><span>07</span>Sync, async, and `setTimeout(0)`</li><li><span>08</span>Inside the V8 engine</li><li><span>09</span>The libuv event loop</li><li><span>10</span>The libuv thread pool</li><li><span>11</span>Databases, SQL, and NoSQL</li>
+        </ol>
+      </section>
+<article class="chapter" id="chapter-01">
+      <p class="kicker">Season 1 · The runtime · Chapter 01</p>
+      <h1 id="introduction-to-node-js">Introduction to Node.js</h1>
+<p>Node.js is a JavaScript runtime that runs outside the browser. It is built on the V8 engine, it is open source, and it runs on Windows, macOS, and Linux. The OpenJS Foundation hosts the project.</p>
+<p>The runtime is event-driven and built for non-blocking I/O. One JavaScript thread can start many I/O operations and keep running while the operating system finishes them.</p>
+<h2 id="history">History</h2>
+<p><strong>2009.</strong> Ryan Dahl released Node.js. JavaScript needs an engine wherever it runs. His first experiment used SpiderMonkey, the engine in Firefox. Within a couple of days he switched to V8, the engine in Chrome, because it was fast and straightforward to embed.</p>
+<p>The earliest sketch was called <strong>web.js</strong>, a small tool for building a web server. Once it was useful beyond HTTP, it was renamed Node.js.</p>
+<p>The goal was a server that does not occupy a worker for every connection while it waits. Older process-per-connection servers, such as Apache in its prefork model, hold a worker during disk and network waits. Node keeps that waiting work off the JavaScript call stack. The evented design was influenced by servers such as nginx, not by a claim that every Apache setup is blocking.</p>
+<p><strong>Joyent</strong> hired Ryan Dahl, funded the work, and was the steward of Node.js through its early years. Joyent did maintain the project. The later problem was slow releases and closed governance, which led to the io.js fork. Joyent is not the steward today.</p>
+<p><strong>2010.</strong> Isaac Schlueter created npm, the package manager.</p>
+<p><strong>2011.</strong> Official Windows support arrived in Node 0.6. The 2009 releases targeted Linux and macOS. Joyent and Microsoft collaborated on the Windows port.</p>
+<p><strong>2012.</strong> Ryan Dahl stepped down, and Isaac Schlueter became the project lead.</p>
+<p><strong>2014–2015.</strong> Core contributors forked the project as <strong>io.js</strong> in December 2014 so they could track V8 faster than Joyent was releasing Node. Fedor Indutny was one of those contributors, not the sole author of the fork. In 2015 the projects merged and the Node.js Foundation was formed. The merged release line continued as Node.js 4.</p>
+<p><strong>2019.</strong> The Node.js Foundation and the JS Foundation merged into the <strong>OpenJS Foundation</strong>, which still hosts Node.js.</p>
+<h2 id="what-node-is-made-of">What Node is made of</h2>
+<ul>
+<li><strong>JavaScript</strong>, for your program and for a large part of Node&#39;s own standard library in <code>lib/</code></li>
+<li><strong>V8</strong>, written in C++, which executes that JavaScript</li>
+<li><strong>C++ bindings</strong>, which connect JavaScript to the layers below</li>
+<li><strong>libuv</strong>, written in C, which provides the event loop, the thread pool, and cross-platform async I/O</li>
+</ul>
+<p>Node.js is not &quot;a C++ program that is JavaScript.&quot; JavaScript, C++, and C each own a part of the runtime.</p>
+
+    </article>
+<article class="chapter" id="chapter-02">
+      <p class="kicker">Season 1 · The runtime · Chapter 02</p>
+      <h1 id="javascript-on-the-server">JavaScript on the server</h1>
+<h2 id="v8">V8</h2>
+<p>V8 is the JavaScript engine used by Chrome, modern Microsoft Edge, Node.js, and Deno. The source is C++ (<a href="https://github.com/v8/v8">github.com/v8/v8</a>, <a href="https://v8.dev/">v8.dev</a>). It is designed to be embedded, which is why Node can host it.</p>
+<p>V8 executes JavaScript. It does not translate JavaScript into C++.</p>
+<div class="pipeline" aria-label="How V8 runs JavaScript">
+  <span>JavaScript source</span>
+  <i>→</i>
+  <span>Parser</span>
+  <i>→</i>
+  <span>AST</span>
+  <i>→</i>
+  <span>Ignition bytecode</span>
+  <i>→</i>
+  <span>TurboFan machine code</span>
+</div>
+
+<p>Ignition interprets bytecode first. TurboFan later compiles hot functions straight to machine code. If a guess about types turns out to be wrong, V8 deoptimizes and goes back to the interpreter. Chapter 8 covers this path in detail.</p>
+<h2 id="ecmascript">ECMAScript</h2>
+<p>ECMAScript is the standard that defines the JavaScript language. Engines implement that standard. They also ship a few agreed extensions, but the language itself is the spec.</p>
+<table>
+<thead>
+<tr>
+<th align="left">Engine</th>
+<th align="left">Where it runs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">V8</td>
+<td align="left">Chrome, current Edge, Node.js, Deno</td>
+</tr>
+<tr>
+<td align="left">SpiderMonkey</td>
+<td align="left">Firefox</td>
+</tr>
+<tr>
+<td align="left">JavaScriptCore</td>
+<td align="left">Safari</td>
+</tr>
+<tr>
+<td align="left">Chakra</td>
+<td align="left">The old EdgeHTML browser, now retired</td>
+</tr>
+</tbody></table>
+<p>Current Edge is Chromium, so it uses V8. Chakra is not the engine in Edge today.</p>
+<p>V8 implements the language. It does not provide files, sockets, or timers. Those are host APIs. In the browser the host is the browser. In Node the host is Node, and the I/O side of that host is libuv. <code>fs</code>, <code>http</code>, and <code>setTimeout</code> are outside ECMAScript and outside V8.</p>
+<h2 id="what-the-cpu-actually-runs">What the CPU actually runs</h2>
+<p>A CPU runs machine code: binary instructions. Assembly is a human-readable spelling of those same instructions, not a later stage after machine code.</p>
+<p>A useful picture is:</p>
+<ol>
+<li>You write JavaScript.</li>
+<li>V8 parses it and executes it, interpreting bytecode and compiling hot code to machine code.</li>
+<li>When JavaScript calls a Node API, control crosses into Node&#39;s C++ bindings.</li>
+<li>libuv talks to the operating system for I/O.</li>
+<li>The operating system and the CPU do the work.</li>
+</ol>
+<p>The step &quot;JavaScript becomes C++, then machine code, then assembly, then binary&quot; is not how this runtime works.</p>
+
+    </article>
+<article class="chapter" id="chapter-03">
+      <p class="kicker">Season 1 · The runtime · Chapter 03</p>
+      <h1 id="let-s-write-code">Let&#39;s write code</h1>
+<h2 id="repl">REPL</h2>
+<p>REPL means Read, Evaluate, Print, Loop. Run <code>node</code> with no file and the terminal reads a line, evaluates it, prints the result, and waits for the next line.</p>
+<p>A file runs the same runtime without the loop:</p>
+<div class="codeblock"><span class="codelang">bash</span><pre class="hljs"><code>node app.js</code></pre></div>
+<p>Node is a JavaScript runtime, in the same family of tools as a browser, but it is not the browser console. There is no DOM, no <code>document</code>, and no <code>window</code>.</p>
+<h2 id="the-global-object">The global object</h2>
+<table>
+<thead>
+<tr>
+<th align="left">Place</th>
+<th align="left">Global object</th>
+<th align="left">Check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Browser page</td>
+<td align="left"><code>window</code></td>
+<td align="left"><code>globalThis === window</code></td>
+</tr>
+<tr>
+<td align="left">Node.js</td>
+<td align="left"><code>global</code></td>
+<td align="left"><code>globalThis === global</code></td>
+</tr>
+<tr>
+<td align="left">Either</td>
+<td align="left"><code>globalThis</code></td>
+<td align="left">The standard name everywhere</td>
+</tr>
+</tbody></table>
+<p><code>globalThis</code> is the name that works in browsers, Node, and other hosts.</p>
+<h2 id="what-this-is">What <code>this</code> is</h2>
+<p><code>this</code> is not always the global object.</p>
+<ul>
+<li>In a <strong>CommonJS</strong> file, top-level <code>this</code> is <code>module.exports</code>. A new module starts as <code>{}</code>.</li>
+<li>In the <strong>Node REPL</strong>, top-level <code>this</code> is <code>global</code>, so <code>this === global</code>.</li>
+<li>In an <strong>ES module</strong>, top-level <code>this</code> is <code>undefined</code>.</li>
+<li>Inside a function, <code>this</code> depends on how the function is called. That rule is separate from the module rule.</li>
+</ul>
+<p>So &quot;in Node, <code>this</code> is an empty object&quot; is true only at the top of a CommonJS module, and only until something is assigned to <code>module.exports</code>.</p>
+
+    </article>
+<article class="chapter" id="chapter-04">
+      <p class="kicker">Season 1 · The runtime · Chapter 04</p>
+      <h1 id="modules-in-node-js">Modules in Node.js</h1>
+<p>Node can load CommonJS and ES modules. A file is CommonJS by default. It is an ES module when the nearest <code>package.json</code> says <code>&quot;type&quot;: &quot;module&quot;</code>, or when the file ends in <code>.mjs</code>. A <code>.cjs</code> file is always CommonJS.</p>
+<p>Loading a module <strong>runs</strong> it. <code>require</code> is not a print statement. Top-level code in the loaded file executes, including <code>console.log</code>.</p>
+<p>Each module has its own scope. A <code>sum</code> function in <code>b.js</code> is invisible in <code>a.js</code> until <code>b.js</code> exports it and <code>a.js</code> loads it. Using it without that link throws <code>ReferenceError: sum is not defined</code>.</p>
+<p>The samples live in <code>js/export/</code>.</p>
+<h2 id="commonjs">CommonJS</h2>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">const</span> { sum } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./math/sum&quot;</span>);
+<span class="hljs-title function_">sum</span>(<span class="hljs-number">5</span>, <span class="hljs-number">10</span>);</code></pre></div>
+<p>These are three <strong>alternative</strong> ways to export. They are not three lines to run in order. A later <code>module.exports = ...</code> replaces whatever you attached before it.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = sum;
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = { sum };
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = { <span class="hljs-attr">sum</span>: sum };
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span>.<span class="hljs-property">sum</span> = sum;</code></pre></div>
+<p><code>module.exports = { sum }</code> and <code>module.exports = { sum: sum }</code> mean the same thing. <code>module.exports.sum = sum</code> adds a property onto the existing exports object.</p>
+<p><code>exports</code> starts as a reference to <code>module.exports</code>. Adding <code>exports.sum = sum</code> works. Assigning <code>exports = sum</code> only rebinds the local parameter and exports nothing. When you want to replace the whole export, assign <code>module.exports</code>.</p>
+<p><code>&quot;type&quot;: &quot;commonjs&quot;</code> is optional. It is already the default, so CommonJS works with no <code>package.json</code>.</p>
+<h2 id="es-modules">ES modules</h2>
+<div class="codeblock"><span class="codelang">json</span><pre class="hljs"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;module&quot;</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<p>After that, <code>require</code> is not defined in that package. Node reports: <code>ReferenceError: require is not defined in ES module scope, you can use import instead</code>.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">multiply</span>(<span class="hljs-params">a, b</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(a * b);
+}</code></pre></div>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">import</span> { multiply } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./math/multiply.js&quot;</span>;
+<span class="hljs-title function_">multiply</span>(<span class="hljs-number">6</span>, <span class="hljs-number">8</span>);</code></pre></div>
+<p>Relative imports in Node&#39;s ES modules need the file extension.</p>
+<p>A file can have one default export and any number of named exports.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">function</span> <span class="hljs-title function_">multiply</span>(<span class="hljs-params">a, b</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(a * b);
+}
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">square</span>(<span class="hljs-params">a</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(a * a);
+}
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> multiply;</code></pre></div>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">import</span> multiply, { square } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./math/multiply.js&quot;</span>;
+<span class="hljs-title function_">multiply</span>(<span class="hljs-number">6</span>, <span class="hljs-number">8</span>);
+<span class="hljs-title function_">square</span>(<span class="hljs-number">6</span>);</code></pre></div>
+<p><code>import()</code> is the dynamic form, and that one returns a promise. A static <code>import</code> line is not a function call. Node loads and links static imports before the module body runs.</p>
+<h2 id="commonjs-and-es-modules">CommonJS and ES modules</h2>
+<table>
+<thead>
+<tr>
+<th align="left"></th>
+<th align="left">CommonJS</th>
+<th align="left">ES modules</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Also called</td>
+<td align="left">CJS</td>
+<td align="left">ESM</td>
+</tr>
+<tr>
+<td align="left">Export</td>
+<td align="left"><code>module.exports</code></td>
+<td align="left"><code>export</code>, <code>export default</code></td>
+</tr>
+<tr>
+<td align="left">Load</td>
+<td align="left"><code>require()</code></td>
+<td align="left">static <code>import</code>, or dynamic <code>import()</code></td>
+</tr>
+<tr>
+<td align="left">Node default</td>
+<td align="left">Yes, unless <code>&quot;type&quot;: &quot;module&quot;</code> or <code>.mjs</code></td>
+<td align="left">Opt in</td>
+</tr>
+<tr>
+<td align="left">Mode</td>
+<td align="left">Sloppy, unless <code>&quot;use strict&quot;</code></td>
+<td align="left">Always strict</td>
+</tr>
+<tr>
+<td align="left">Undeclared assignment</td>
+<td align="left"><code>c = 545</code> creates a global</td>
+<td align="left"><code>c = 545</code> throws <code>ReferenceError: c is not defined</code></td>
+</tr>
+<tr>
+<td align="left">Loading</td>
+<td align="left"><code>require</code> is synchronous and runs the file immediately</td>
+<td align="left">The module graph is loaded, then evaluated in dependency order</td>
+</tr>
+<tr>
+<td align="left">Typical use</td>
+<td align="left">Older Node code and many npm packages</td>
+<td align="left">Current standard for new JavaScript</td>
+</tr>
+</tbody></table>
+<p>One CommonJS file can <code>require</code> several others and re-export them, so the rest of the app talks to that one file. ES modules can do the same with <code>export { ... } from &quot;...&quot;</code>.</p>
+<p>React and Vue projects are usually authored as ES modules and bundled. That is a project choice. It is not what makes Node itself choose a module system. Node chooses from <code>&quot;type&quot;</code>, the file extension, and the nearest <code>package.json</code>.</p>
+
+    </article>
+<article class="chapter" id="chapter-05">
+      <p class="kicker">Season 1 · The runtime · Chapter 05</p>
+      <h1 id="how-node-wraps-a-commonjs-module">How Node wraps a CommonJS module</h1>
+<p>Before V8 runs a CommonJS file, Node wraps the source in a function and calls it. Variables and function declarations stay inside that function, so two files can both declare <code>sum</code> and not collide.</p>
+<p>The wrapper Node actually uses has five parameters:</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code>(<span class="hljs-keyword">function</span> (<span class="hljs-params"><span class="hljs-built_in">exports</span>, <span class="hljs-built_in">require</span>, <span class="hljs-variable language_">module</span>, __filename, __dirname</span>) {
+  <span class="hljs-comment">// your file is placed here</span>
+});</code></pre></div>
+<p>That is why a CommonJS file can use <code>require</code>, <code>module</code>, <code>exports</code>, <code>__filename</code>, and <code>__dirname</code> without importing them. Node passes them in. <code>module.exports</code> is how a value leaves the wrapper: the caller keeps the same <code>module</code> object and reads <code>.exports</code> after the function returns.</p>
+<p>ES modules are not wrapped this way. They do not receive <code>__filename</code>, <code>__dirname</code>, or <code>require</code>. Use <code>import.meta.url</code> there, and <code>import</code> or <code>import()</code>.</p>
+<h2 id="the-module-cache">The module cache</h2>
+<p>Node caches CommonJS modules in <code>require.cache</code>, keyed by the absolute filename. The first <code>require</code> runs the wrapper. A later <code>require</code> of the same file returns the same <code>exports</code> object and does not run the file again.</p>
+<p>That cache is why a module&#39;s top-level code logs once, and why mutable exports are shared by every consumer.</p>
+<h2 id="where-this-lives-in-the-node-repo">Where this lives in the Node repo</h2>
+<table>
+<thead>
+<tr>
+<th align="left">Piece</th>
+<th align="left">Location</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>setTimeout</code></td>
+<td align="left"><code>lib/timers.js</code></td>
+</tr>
+<tr>
+<td align="left">Promise timers (<code>setTimeout</code> from <code>node:timers/promises</code>)</td>
+<td align="left"><code>lib/timers/promises.js</code></td>
+</tr>
+<tr>
+<td align="left">V8</td>
+<td align="left"><code>deps/v8</code></td>
+</tr>
+<tr>
+<td align="left">libuv</td>
+<td align="left"><code>deps/uv</code></td>
+</tr>
+</tbody></table>
+<p><code>lib/timers/promises.js</code> is only the promise-based API. The timer implementation used by a normal <code>setTimeout(fn, delay)</code> call is <code>lib/timers.js</code>, and the wait itself is scheduled by libuv.</p>
+
+    </article>
+<article class="chapter" id="chapter-06">
+      <p class="kicker">Season 1 · The runtime · Chapter 06</p>
+      <h1 id="libuv-and-async-i-o">libuv and async I/O</h1>
+<p>Node is event-driven and can overlap I/O. The JavaScript you write still runs on <strong>one call stack</strong>. Only one JavaScript function is executing at a time. Async code does not mean the main thread runs two pieces of JavaScript at once.</p>
+<p>The host makes the overlap possible. V8 has no file system and no clock. <code>fs</code>, <code>http</code>, and <code>setTimeout</code> come from Node, and the cross-platform I/O library under those APIs is libuv.</p>
+<h2 id="the-caf">The café</h2>
+<p>Coke takes 0 minutes, noodles take 5, pizza takes 10. Five orders arrive: coke, noodles, pizza, coke, noodles.</p>
+<p>A synchronous kitchen finishes each order before starting the next.</p>
+<table>
+<thead>
+<tr>
+<th align="left">Order</th>
+<th align="right">Ready at</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Coke</td>
+<td align="right">0 min</td>
+</tr>
+<tr>
+<td align="left">Noodles</td>
+<td align="right">5 min</td>
+</tr>
+<tr>
+<td align="left">Pizza</td>
+<td align="right">15 min</td>
+</tr>
+<tr>
+<td align="left">Coke</td>
+<td align="right">15 min</td>
+</tr>
+<tr>
+<td align="left">Noodles</td>
+<td align="right">20 min</td>
+</tr>
+</tbody></table>
+<p>The last plate leaves at 20 minutes.</p>
+<p>An asynchronous kitchen starts every order that can cook at the same time, and the person at the counter is free to take the next order.</p>
+<table>
+<thead>
+<tr>
+<th align="left">Order</th>
+<th align="right">Ready at</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Both cokes</td>
+<td align="right">0 min</td>
+</tr>
+<tr>
+<td align="left">Both noodles</td>
+<td align="right">5 min</td>
+</tr>
+<tr>
+<td align="left">Pizza</td>
+<td align="right">10 min</td>
+</tr>
+</tbody></table>
+<p>The last plate leaves at 10 minutes. The counter was never blocked waiting for the oven. That is the shape of non-blocking I/O: the main thread starts the work, goes on to the next line, and runs a callback when the result is ready.</p>
+<h2 id="what-v8-contributes">What V8 contributes</h2>
+<p>V8 gives JavaScript three things that matter here.</p>
+<ol>
+<li>A <strong>call stack</strong>. The running function is on top. When it returns, it is popped.</li>
+<li>A <strong>heap</strong>, where objects live.</li>
+<li>A <strong>garbage collector</strong>, which frees memory that is no longer reachable.</li>
+</ol>
+<p>V8 will happily add numbers all day. It will not wait on a socket by itself, and it does not implement <code>setTimeout</code>. If the main thread calls a synchronous API such as <code>fs.readFileSync</code>, V8 stays on that call until the operating system returns, and nothing else in the program runs.</p>
+<h2 id="what-libuv-contributes">What libuv contributes</h2>
+<p>libuv is a C library. Node embeds it (<code>deps/uv</code> in the Node repository). It is the portable layer between Node and the operating system.</p>
+<ul>
+<li>It runs the <strong>event loop</strong>.</li>
+<li>It owns a small <strong>thread pool</strong> for work the operating system cannot signal asynchronously.</li>
+<li>It exposes timers, files, TCP, UDP, pipes, and child processes in one API on Windows, macOS, and Linux.</li>
+</ul>
+<p>Network sockets do not each get a thread. libuv asks the kernel to watch them (IOCP on Windows, epoll on Linux, kqueue on macOS). The thread pool is a separate, smaller tool. Chapter 10 draws that line.</p>
+<p>When an async Node API finishes, libuv queues the callback. The callback runs on the main thread only after the call stack is clear and its event-loop phase is due. Async I/O does not block that main thread. Synchronous I/O does.</p>
+
+    </article>
+<article class="chapter" id="chapter-07">
+      <p class="kicker">Season 1 · The runtime · Chapter 07</p>
+      <h1 id="sync-async-and-settimeout-0">Sync, async, and <code>setTimeout(0)</code></h1>
+<p>The samples are in <code>js/01-07-Sync-Async-setTimeuutZero-code/</code>.</p>
+<h2 id="blocking-calls">Blocking calls</h2>
+<p><code>fs.readFileSync</code> and <code>crypto.pbkdf2Sync</code> run on the main thread. The name <code>Sync</code> means the function does not return until the work is finished. Timers, other I/O callbacks, and incoming requests wait behind it.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">const</span> fs = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;node:fs&quot;</span>);
+<span class="hljs-keyword">const</span> text = fs.<span class="hljs-title function_">readFileSync</span>(<span class="hljs-string">&quot;./file.txt&quot;</span>, <span class="hljs-string">&quot;utf8&quot;</span>);</code></pre></div>
+<p>That is acceptable in a short startup script. It is the wrong tool inside a server request. Use the callback, promise, or <code>fs.promises</code> form so the event loop can keep serving other work.</p>
+<p><code>crypto.pbkdf2Sync</code> is the same kind of stall, and it is worse when the iteration count is high, because it burns CPU on the main thread. The async form is <code>crypto.pbkdf2</code>. The name means Password-Based Key Derivation Function 2.</p>
+<p><code>https.get</code> and <code>fs.readFile</code> return immediately. Their callbacks run later. In <code>async.js</code> the synchronous read prints before &quot;Multiplication result&quot;, and the async read prints after the main script has finished.</p>
+<h2 id="settimeout-fn-0-is-not-right-now"><code>setTimeout(fn, 0)</code> is not &quot;right now&quot;</h2>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;call me right now&quot;</span>);
+}, <span class="hljs-number">0</span>);</code></pre></div>
+<p>The delay is a minimum, not a promise. Node clamps a timer below 1 ms up to 1 ms. The callback is not pushed onto the V8 call stack when you call <code>setTimeout</code>. It is queued for the <strong>timers</strong> phase of the event loop.</p>
+<p>It runs only after:</p>
+<ol>
+<li>The current synchronous script finishes and the call stack is empty.</li>
+<li>The <code>process.nextTick</code> queue is drained.</li>
+<li>Promise reactions (microtasks) are drained.</li>
+<li>The event loop reaches the timers phase, and this timer is due.</li>
+</ol>
+<p>Anything still running on the main thread, including a long <code>pbkdf2Sync</code>, pushes the callback even further out. Nested timers can be delayed again. That is the trust issue: <code>0</code> means &quot;soon, on a later turn of the loop,&quot; not &quot;immediately after this line.&quot;</p>
+<p><code>setTimeout</code> does not use the libuv thread pool. It is a timer in the event loop. The thread pool is for operations such as <code>fs.readFile</code> and <code>crypto.pbkdf2</code>.</p>
+
+    </article>
+<article class="chapter" id="chapter-08">
+      <p class="kicker">Season 1 · The runtime · Chapter 08</p>
+      <h1 id="inside-the-v8-engine">Inside the V8 engine</h1>
+<h2 id="from-source-to-something-that-can-run">From source to something that can run</h2>
+<p>V8 parses the file into an abstract syntax tree. <a href="https://astexplorer.net/">astexplorer.net</a> shows the tree for a snippet. A syntax error means the parser could not build that tree, so the file never starts.</p>
+<div class="pipeline" aria-label="V8 compilation pipeline">
+  <span>Source</span>
+  <i>→</i>
+  <span>AST</span>
+  <i>→</i>
+  <span>Ignition bytecode</span>
+  <i>→</i>
+  <span>Execute</span>
+</div>
+
+<div class="pipeline" aria-label="Optimization pipeline">
+  <span>Hot function</span>
+  <i>→</i>
+  <span>TurboFan</span>
+  <i>→</i>
+  <span>Machine code</span>
+  <i>→</i>
+  <span>Deopt back to Ignition if a guess fails</span>
+</div>
+
+<p>JavaScript is not shipped as a single ahead-of-time binary, and it is not turned into C++. V8 uses just-in-time compilation.</p>
+<ul>
+<li><strong>Ignition</strong> compiles the AST to bytecode and interprets it. The first calls of a function go through Ignition.</li>
+<li><strong>TurboFan</strong> watches for hot code, functions and loops that keep running with a stable shape, and compiles that bytecode to optimized machine code.</li>
+<li>If a later call breaks the assumption, TurboFan <strong>deoptimizes</strong>. Execution falls back to Ignition, and V8 can try again with a wider assumption.</li>
+</ul>
+<p><code>sum(10, 5)</code> on a cold function is interpreted. After many numeric calls, TurboFan can emit machine code that assumes numbers. <code>sum(&quot;a&quot;, &quot;b&quot;)</code> then fails that assumption. V8 deoptimizes rather than returning a wrong answer. The next numeric calls may be fast again once a new optimized version exists.</p>
+<p>Interpreters and compilers are both in this picture. Ignition interprets bytecode. TurboFan compiles hot bytecode to machine code. The old &quot;JavaScript is only an interpreted language&quot; line does not describe V8.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Just-in-time_compilation">Just-in-time compilation</a></li>
+<li><a href="https://v8.dev/blog/launching-ignition-and-turbofan">Launching Ignition and TurboFan</a></li>
+<li>V8 compiler source: <code>src/compiler</code> in the V8 repository</li>
+</ul>
+
+    </article>
+<article class="chapter" id="chapter-09">
+      <p class="kicker">Season 1 · The runtime · Chapter 09</p>
+      <h1 id="the-libuv-event-loop">The libuv event loop</h1>
+<p>libuv runs one loop that decides when callbacks may enter the V8 call stack. There is not a single callback queue. Each phase has its own queue. The loop never interrupts running JavaScript. It only takes the next callback when the stack is empty.</p>
+<h2 id="phases">Phases</h2>
+<p>Node documents the loop in this order. <code>uv_run</code> walks it on every iteration.</p>
+<ol>
+<li><strong>Timers.</strong> <code>setTimeout</code> and <code>setInterval</code> callbacks whose delay has elapsed.</li>
+<li><strong>Pending callbacks.</strong> A few system operations deferred from the previous iteration, such as some TCP errors.</li>
+<li><strong>Idle and prepare.</strong> Internal libuv work. Application code does not schedule these.</li>
+<li><strong>Poll.</strong> Wait for new I/O, and run completed I/O callbacks such as <code>fs.readFile</code>.</li>
+<li><strong>Check.</strong> <code>setImmediate</code> callbacks.</li>
+<li><strong>Close callbacks.</strong> For example, a socket <code>&#39;close&#39;</code> event.</li>
+</ol>
+<p>If the loop has nothing else to do, it waits in the poll phase until I/O arrives or the next timer is due. That wait is why an idle Node process does not spin the CPU. If a <code>setImmediate</code> is queued, poll does not block, because the check phase still has work.</p>
+<div class="phases">
+  <div><b>1</b> Timers</div>
+  <div><b>2</b> Pending</div>
+  <div><b>3</b> Idle, prepare</div>
+  <div><b>4</b> Poll</div>
+  <div><b>5</b> Check · setImmediate</div>
+  <div><b>6</b> Close</div>
+</div>
+
+<p>A four-step list of &quot;timers, poll, setImmediate, close&quot; drops pending callbacks and the internal idle/prepare phase. Those two are easy to ignore in app code, and wrong to delete from the model.</p>
+<h2 id="nexttick-and-promises"><code>nextTick</code> and Promises</h2>
+<p><code>process.nextTick</code> and promise reactions are not phases of the libuv loop.</p>
+<p>After the current JavaScript finishes, and again after each phase&#39;s callbacks, Node drains queues in this order:</p>
+<ol>
+<li>The whole <strong><code>process.nextTick</code> queue</strong>, including <code>nextTick</code> callbacks that were scheduled by <code>nextTick</code> callbacks.</li>
+<li>The <strong>microtask queue</strong>, which is where resolved and rejected Promises run.</li>
+</ol>
+<p>Then the loop continues. <code>nextTick</code> always runs before Promises scheduled in the same turn. A promise does not jump ahead of an already queued <code>nextTick</code>.</p>
+<h2 id="what-the-samples-print">What the samples print</h2>
+<p>The files are in <code>js/01-09 Libuv-event-loop/</code>. Synchronous lines always print first.</p>
+<p><code>event-loop-2.js</code> shows the queue order before any phase runs:</p>
+<div class="codeblock"><span class="codelang">text</span><pre class="hljs"><code>a= 100
+Last line of the file.
+process.nextTick
+Promise
+Timer expired
+File Reading CB
+setImmediate</code></pre></div>
+<p><code>event-loop-4.js</code> shows that a <code>nextTick</code> scheduled from inside <code>nextTick</code> still runs before the promise:</p>
+<div class="codeblock"><span class="codelang">text</span><pre class="hljs"><code>Last line of the file.
+nextTick
+ inner nextTick
+Promise
+Timer expired
+File Reading CB
+setImmediate</code></pre></div>
+<p><code>event-loop-3.js</code> schedules more work from inside the file callback. That callback runs in the poll phase. From there, <code>nextTick</code> runs before the loop moves on, <code>setImmediate</code> runs in the check phase of this same iteration, and <code>setTimeout(0)</code> waits for the timers phase of the <strong>next</strong> iteration.</p>
+<div class="codeblock"><span class="codelang">text</span><pre class="hljs"><code>Last line of the file.
+nextTick
+Promise
+Timer expired
+File Reading CB
+2nd nextTick
+setImmediate
+ 2nd setImmediate
+2nd timer</code></pre></div>
+<p>Top-level <code>setTimeout(0)</code> and top-level <code>setImmediate</code> do not have a guaranteed order relative to each other. Node&#39;s own documentation says that race depends on how long the process has been alive. Inside an I/O callback the order is stable: <code>setImmediate</code> runs before a <code>setTimeout(0)</code> scheduled in that same callback.</p>
+<h2 id="browser-loops-are-a-different-design">Browser loops are a different design</h2>
+<p>Browsers also have a call stack, microtasks, and a queue of tasks. They add rendering, and they have no libuv phases, no <code>setImmediate</code>, and no <code>process.nextTick</code>. <code>setTimeout</code>, Promises, and I/O do not line up the same way in a page and in Node. Learning one loop does not teach the other diagram for free.</p>
+
+    </article>
+<article class="chapter" id="chapter-10">
+      <p class="kicker">Season 1 · The runtime · Chapter 10</p>
+      <h1 id="the-libuv-thread-pool">The libuv thread pool</h1>
+<h2 id="a-tick-is-one-pass-not-nexttick">A tick is one pass, not <code>nextTick</code></h2>
+<p>One iteration of the event loop walks the phases once: timers, pending callbacks, idle and prepare, poll, check, and close. People call that iteration a tick of the loop.</p>
+<p><code>process.nextTick</code> is a different mechanism. It is a queue Node drains before the loop continues. The name is unfortunate. A <code>nextTick</code> callback is not &quot;the next iteration.&quot;</p>
+<p>libuv&#39;s <code>uv_run</code> is the loop. The Unix implementation lives in <code>src/unix/core.c</code>. The Windows implementation lives in <code>src/win/core.c</code>. On this machine, the Windows file is the one actually running.</p>
+<h2 id="four-threads-and-only-for-some-work">Four threads, and only for some work</h2>
+<p>libuv keeps a thread pool. The default size is <strong>4</strong>, from <code>UV_THREADPOOL_SIZE</code>. A fifth task that needs the pool waits until one of those workers is free.</p>
+<p>The pool is not how Node does all async work.</p>
+<table>
+<thead>
+<tr>
+<th align="left">Work</th>
+<th align="left">Where it runs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>fs</code> operations</td>
+<td align="left">Thread pool</td>
+</tr>
+<tr>
+<td align="left"><code>dns.lookup</code></td>
+<td align="left">Thread pool</td>
+</tr>
+<tr>
+<td align="left"><code>crypto.pbkdf2</code>, <code>crypto.scrypt</code>, <code>crypto.randomBytes</code> (the async forms)</td>
+<td align="left">Thread pool</td>
+</tr>
+<tr>
+<td align="left">zlib compression</td>
+<td align="left">Thread pool</td>
+</tr>
+<tr>
+<td align="left">TCP, HTTP, and other sockets</td>
+<td align="left">OS poller: IOCP, epoll, or kqueue. Not the pool</td>
+</tr>
+<tr>
+<td align="left"><code>setTimeout</code>, <code>setImmediate</code></td>
+<td align="left">Event-loop timers and the check phase. Not the pool</td>
+</tr>
+</tbody></table>
+<p>So &quot;async means the thread pool&quot; is too broad. A hundred open HTTP connections do not require a hundred threads, and they do not queue behind the four pool workers. Five simultaneous <code>pbkdf2</code> calls do queue behind those four, unless the pool is larger.</p>
+<p>The sample in <code>js/01-10-Thread-pool-in-Libuv/thread-pool.js</code> fires five <code>crypto.pbkdf2</code> calls. With the default of 4, the fifth waits. The file sets the size to 8 before those calls, so all five can run together.</p>
+<h2 id="javascript-stays-on-one-thread">JavaScript stays on one thread</h2>
+<p>Synchronous JavaScript and every callback, timer, and promise reaction run on the main thread. The pool threads run C and C++ work inside libuv. They do not execute your JavaScript.</p>
+<p>When a pool task finishes, libuv queues the JavaScript callback, and the main thread runs it in the poll phase.</p>
+<p>Node can run JavaScript off the main thread only if you start a <code>worker_threads</code> Worker. That is a separate API from the libuv pool. &quot;Node is single-threaded&quot; describes your JavaScript. &quot;Node uses extra threads&quot; describes some of the I/O and crypto underneath it. Both sentences are about different layers.</p>
+<h2 id="changing-the-pool-size">Changing the pool size</h2>
+<p>The size is read when the pool is created, which happens lazily on the first task that needs it. Set it before that, or the change is ignored.</p>
+<p>The reliable place is the environment, before the process starts:</p>
+<div class="codeblock"><span class="codelang">powershell</span><pre class="hljs"><code><span class="hljs-variable">$env:UV_THREADPOOL_SIZE</span> = <span class="hljs-string">&quot;8&quot;</span>
+node th<span class="hljs-built_in">read-pool</span>.js</code></pre></div>
+<div class="codeblock"><span class="codelang">bash</span><pre class="hljs"><code><span class="hljs-comment"># macOS and Linux</span>
+UV_THREADPOOL_SIZE=8 node thread-pool.js</code></pre></div>
+<p>Assigning <code>process.env.UV_THREADPOOL_SIZE = 8</code> as the first line can work, because the pool has not been created yet. It is already too late if any earlier import has done file, DNS, or crypto work. The environment variable is the setting to trust.</p>
+<p>The value is a number of threads. Making it huge does not make JavaScript parallel, and it will compete with the rest of the machine.</p>
+
+    </article>
+<article class="chapter" id="chapter-11">
+      <p class="kicker">Season 1 · The runtime · Chapter 11</p>
+      <h1 id="databases-sql-and-nosql">Databases, SQL, and NoSQL</h1>
+<p>A database is an organized store of data. A database management system is the software that stores it and answers queries from people and from applications.</p>
+<h2 id="two-models">Two models</h2>
+<table>
+<thead>
+<tr>
+<th align="left"></th>
+<th align="left">Relational (SQL)</th>
+<th align="left">Document (MongoDB)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Shape</td>
+<td align="left">Tables, rows, and columns</td>
+<td align="left">Collections, documents, and fields</td>
+</tr>
+<tr>
+<td align="left">Schema</td>
+<td align="left">Declared up front. Rows in a table share columns</td>
+<td align="left">Flexible. Documents in one collection can differ</td>
+</tr>
+<tr>
+<td align="left">Links</td>
+<td align="left">Joins are a basic tool</td>
+<td align="left">Embedding is the usual tool. <code>$lookup</code> can join when you need it</td>
+</tr>
+<tr>
+<td align="left">Transactions</td>
+<td align="left">A core feature</td>
+<td align="left">Supported, especially on a replica set</td>
+</tr>
+<tr>
+<td align="left">Scaling</td>
+<td align="left">Vertical scaling is common. Horizontal scaling is possible and costs more design</td>
+<td align="left">Sharding is a first-class horizontal option. Vertical scaling works too</td>
+</tr>
+<tr>
+<td align="left">This course</td>
+<td align="left">Useful when relations and constraints lead</td>
+<td align="left">Used by the DevTinder API</td>
+</tr>
+</tbody></table>
+<p>&quot;No joins&quot; and &quot;no need to design the data&quot; are both overstatements. MongoDB can join. You still decide what is embedded and what is referenced, and you live with duplication when you embed. The gain is flexibility and fewer joins on the hot path, not freedom from modeling.</p>
+<p>MongoDB documents are <strong>BSON</strong>, a binary format that maps closely to JSON and adds types JSON does not have, such as <code>Date</code>, <code>ObjectId</code>, and 64-bit integers. They are not JSON files on disk.</p>
+<h2 id="the-node-driver-and-mongoose">The Node driver and Mongoose</h2>
+<p><code>js/mongodb-client/crud.js</code> uses the official driver, <code>MongoClient</code>, to create, read, update, and delete documents. That driver is production software. Plenty of services run it directly.</p>
+<p>Mongoose sits on top of the driver and adds schemas, casts, validation, and model helpers. DevTinder uses Mongoose. That is a project choice for structure, not a rule that the driver is only for experiments.</p>
+<p>Pick the driver when you want queries with no schema layer. Pick Mongoose when the schema, the validators, and the model API are earning their keep.</p>
+
+    </article>
+<section class="part">
+        <p class="eyebrow">Season 2</p>
+        <h1>DevTinder</h1>
+        <p class="deck">One Express API, MongoDB, and the rules that keep it honest.</p>
+        <ol class="part-list">
+          <li><span>12</span>Architecture</li><li><span>13</span>DevTinder: features and design</li><li><span>14</span>Creating the Express server</li><li><span>15</span>Routing and request handlers</li><li><span>16</span>Middleware and error handlers</li><li><span>17</span>Mongoose connection, schema, and models</li><li><span>18</span>The API and Mongoose writes</li><li><span>19</span>Validation and sanitization</li><li><span>20</span>Hashing passwords</li>
+        </ol>
+      </section>
+<article class="chapter" id="chapter-12">
+      <p class="kicker">Season 2 · DevTinder · Chapter 12</p>
+      <h1 id="architecture">Architecture</h1>
+<h2 id="a-delivery-sequence">A delivery sequence</h2>
+<p>The waterfall model moves one stage at a time. Each stage produces something the next stage consumes. It is easy to explain, and expensive when a requirement changes late, because the change walks back through design, code, and test.</p>
+<ol>
+<li><strong>Requirements.</strong> What the product must do. Often led by a product manager.</li>
+<li><strong>Design.</strong> The system shape: components, data, and interfaces.</li>
+<li><strong>Development.</strong> Engineers build it.</li>
+<li><strong>Testing.</strong> Check that the build matches the requirements.</li>
+<li><strong>Deployment.</strong> Put it where users can reach it.</li>
+<li><strong>Maintenance.</strong> Bugs, load, and new requirements. The work cycles through the stages again.</li>
+</ol>
+<p>Real teams overlap these. The list is the vocabulary, not a claim that no one tests until the end.</p>
+<h2 id="monolith-and-microservices">Monolith and microservices</h2>
+<p>A <strong>monolith</strong> ships as one deployable application. Modules call each other in process.</p>
+<p>A <strong>microservice</strong> system splits the backend into services that are deployed, scaled, and owned separately, and that talk over the network.</p>
+<p>A React app plus one Express API is not a microservice system. It is a client and a server. DevTinder in this course is that shape: one backend process. Splitting it into users, requests, and feed services would be the step that makes it microservices.</p>
+<table>
+<thead>
+<tr>
+<th align="left"></th>
+<th align="left">Monolith</th>
+<th align="left">Microservices</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Early speed</td>
+<td align="left">Usually faster. One repo, no network between modules</td>
+<td align="left">Slower at the start. More setup, contracts, and deploys</td>
+</tr>
+<tr>
+<td align="left">Repository</td>
+<td align="left">Often one</td>
+<td align="left">Often one per service, or a monorepo of many services</td>
+</tr>
+<tr>
+<td align="left">Scaling</td>
+<td align="left">You scale the whole process</td>
+<td align="left">You scale the hot service</td>
+</tr>
+<tr>
+<td align="left">Deployment</td>
+<td align="left">One artifact. A small change redeploys everything</td>
+<td align="left">Each service deploys alone. Versions can drift and break callers</td>
+</tr>
+<tr>
+<td align="left">Stack</td>
+<td align="left">One stack unless you work hard to mix them</td>
+<td align="left">Each service can choose</td>
+</tr>
+<tr>
+<td align="left">Infrastructure cost</td>
+<td align="left">Lower while the system is small</td>
+<td align="left">Higher: more processes, network, and observability</td>
+</tr>
+<tr>
+<td align="left">Complexity</td>
+<td align="left">Grows inside the codebase</td>
+<td align="left">Distributed failures, tracing, and data ownership</td>
+</tr>
+<tr>
+<td align="left">Faults</td>
+<td align="left">One crash takes the process down</td>
+<td align="left">A failed service can be isolated, if callers handle it</td>
+</tr>
+<tr>
+<td align="left">Testing</td>
+<td align="left">End-to-end is easier to stand up</td>
+<td align="left">End-to-end crosses a network</td>
+</tr>
+<tr>
+<td align="left">Debugging</td>
+<td align="left">One log stream and one debugger</td>
+<td align="left">You follow a request across services</td>
+</tr>
+<tr>
+<td align="left">Changing the design</td>
+<td align="left">A large tangle is hard to rewrite</td>
+<td align="left">One service can be replaced if the boundary was right</td>
+</tr>
+</tbody></table>
+<p>Neither column wins every row. A small product usually wants a monolith with a clean internal structure. Microservices pay off when teams and scale make independent deploy and independent scaling worth the operational cost.</p>
+
+    </article>
+<article class="chapter" id="chapter-13">
+      <p class="kicker">Season 2 · DevTinder · Chapter 13</p>
+      <h1 id="devtinder-features-and-design">DevTinder: features and design</h1>
+<p>DevTinder is the course project: a small dating-style app where people create a profile, browse a feed, and send or review connection requests.</p>
+<h2 id="features">Features</h2>
+<ol>
+<li>Create an account and log in.</li>
+<li>View and edit a profile.</li>
+<li>Browse a feed of other people.</li>
+<li>Send a connection request, as interested or ignored.</li>
+<li>Review a request that someone sent you, and accept or reject it.</li>
+<li>See requests you sent, requests you received, and connections you accepted.</li>
+</ol>
+<h2 id="the-system-in-this-course">The system in this course</h2>
+<p>Two parts:</p>
+<ol>
+<li>A React frontend.</li>
+<li>One Node.js and Express API, with MongoDB behind it.</li>
+</ol>
+<p>That split is a client and a server. Keep calling it that. It becomes microservices only if the API itself is later broken into independently deployed services.</p>
+<h2 id="data">Data</h2>
+<p><strong>user</strong></p>
+<ul>
+<li><code>firstName</code>, <code>lastName</code></li>
+<li><code>emailId</code></li>
+<li><code>password</code> (store a hash, never the plain password)</li>
+<li><code>age</code>, <code>gender</code></li>
+<li><code>photoUrl</code>, <code>about</code>, <code>skills</code></li>
+</ul>
+<p><strong>connectionRequest</strong></p>
+<ul>
+<li><code>fromUserId</code></li>
+<li><code>toUserId</code> (one recipient, not a list)</li>
+<li><code>status</code>: <code>interested</code>, <code>ignored</code>, <code>accepted</code>, or <code>rejected</code></li>
+</ul>
+<p>The send API writes <code>interested</code> or <code>ignored</code>. The review API moves a request to <code>accepted</code> or <code>rejected</code>. Using a second vocabulary such as <code>pending</code> and <code>accept</code> in the same design would make the code and the database disagree.</p>
+<h2 id="api-sketch">API sketch</h2>
+<table>
+<thead>
+<tr>
+<th align="left">Action</th>
+<th align="left">Method and path idea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Sign up, log in</td>
+<td align="left"><code>POST /signup</code>, <code>POST /login</code></td>
+</tr>
+<tr>
+<td align="left">Profile</td>
+<td align="left"><code>GET</code>, <code>PATCH</code>, <code>DELETE</code> on the user</td>
+</tr>
+<tr>
+<td align="left">Send a request</td>
+<td align="left"><code>POST</code> with <code>interested</code> or <code>ignored</code></td>
+</tr>
+<tr>
+<td align="left">Review a request</td>
+<td align="left"><code>POST</code> with <code>accepted</code> or <code>rejected</code></td>
+</tr>
+<tr>
+<td align="left">List requests and connections</td>
+<td align="left"><code>GET</code></td>
+</tr>
+</tbody></table>
+<p>The implemented routes in <code>dev-tinders/src/app.js</code> start smaller than this sketch: signup, login, get user, feed, and patch user. The sketch is the target, not a claim that every route already exists.</p>
+
+    </article>
+<article class="chapter" id="chapter-14">
+      <p class="kicker">Season 2 · DevTinder · Chapter 14</p>
+      <h1 id="creating-the-express-server">Creating the Express server</h1>
+<p>The API lives in <code>dev-tinders/</code>.</p>
+<h2 id="setup">Setup</h2>
+<div class="codeblock"><span class="codelang">bash</span><pre class="hljs"><code>npm init -y
+npm install express</code></pre></div>
+<p><code>package.json</code> points the start of the app at <code>src/app.js</code> in the scripts below. The <code>&quot;main&quot;</code> field is only the module entry for people who <code>require</code> this package. Running the server uses the script.</p>
+<div class="codeblock"><span class="codelang">json</span><pre class="hljs"><code><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;scripts&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;dev&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;nodemon src/app.js&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;start&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;node src/app.js&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<p><code>npm start</code> runs <code>node</code>. <code>npm run dev</code> runs nodemon, which restarts the process when files change. nodemon is not part of Express. Install it, or the dev script fails:</p>
+<div class="codeblock"><span class="codelang">bash</span><pre class="hljs"><code>npm install --save-dev nodemon</code></pre></div>
+<h2 id="version-numbers">Version numbers</h2>
+<p>This project depends on Express <code>^4.21.1</code>. Versions are <code>major.minor.patch</code>, not <code>major.minor.path</code>.</p>
+<table>
+<thead>
+<tr>
+<th align="left">Range</th>
+<th align="left">Meaning for 4.21.1</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>4.21.1</code></td>
+<td align="left">That exact version</td>
+</tr>
+<tr>
+<td align="left"><code>~4.21.1</code></td>
+<td align="left">Patch updates: <code>&gt;=4.21.1</code> and <code>&lt;4.22.0</code></td>
+</tr>
+<tr>
+<td align="left"><code>^4.21.1</code></td>
+<td align="left">Minor and patch updates: <code>&gt;=4.21.1</code> and <code>&lt;5.0.0</code></td>
+</tr>
+</tbody></table>
+<p>The caret is npm&#39;s default. A future Express 5 is outside <code>^4.21.1</code>, which matters because Express 5 changes route syntax, async error handling, and a few APIs. The patterns in the next chapters are Express 4.</p>
+<h2 id="a-minimal-server">A minimal server</h2>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">const</span> express = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;express&quot;</span>);
+<span class="hljs-keyword">const</span> app = <span class="hljs-title function_">express</span>();
+
+app.<span class="hljs-title function_">get</span>(<span class="hljs-string">&quot;/health&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;ok&quot;</span>);
+});
+
+app.<span class="hljs-title function_">listen</span>(<span class="hljs-number">3000</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;listening on 3000&quot;</span>);
+});</code></pre></div>
+<p>Connect the database before calling <code>listen</code>, so the process does not accept traffic it cannot serve. The connection helper is in <code>dev-tinders/src/config/database.js</code>.</p>
+
+    </article>
+<article class="chapter" id="chapter-15">
+      <p class="kicker">Season 2 · DevTinder · Chapter 15</p>
+      <h1 id="routing-and-request-handlers">Routing and request handlers</h1>
+<p>Express tests routes in the order they were registered. The first match runs. If that handler sends a response and does not call <code>next()</code>, later routes never see the request.</p>
+<h2 id="why-app-use-swallows-everything">Why <code>app.use(&quot;/&quot;)</code> swallows everything</h2>
+<p><code>app.use</code> matches by path prefix, for every HTTP method.</p>
+<ul>
+<li><code>app.use(&quot;/&quot;)</code> matches every path, because every path starts with <code>/</code>.</li>
+<li><code>app.use(&quot;/hello&quot;)</code> matches <code>/hello</code> and <code>/hello/anything</code>.</li>
+<li><code>app.use(&quot;/test&quot;)</code> matches <code>/test</code> and <code>/test/anything</code>.</li>
+</ul>
+<p>Put the catch-all last.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code>app.<span class="hljs-title function_">use</span>(<span class="hljs-string">&quot;/hello&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;hello&quot;</span>);
+});
+app.<span class="hljs-title function_">use</span>(<span class="hljs-string">&quot;/test&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;test&quot;</span>);
+});
+app.<span class="hljs-title function_">use</span>(<span class="hljs-string">&quot;/&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;everything else&quot;</span>);
+});</code></pre></div>
+<p>Registered in the other order, a <code>/</code> handler that sends a response handles <code>/hello</code> too, and the later routes are dead code.</p>
+<p><code>app.use</code> does not beat <code>app.get</code> because of the method. It beats <code>app.get</code> only when it was registered earlier and did not call <code>next()</code>. A <code>GET</code> handler registered first still runs first for a GET request.</p>
+<h2 id="path-patterns-in-express-4">Path patterns in Express 4</h2>
+<p>Express 4 compiles these strings with path-to-regexp. Express 5 uses a different wildcard syntax. Stay with the Express 4 reading here.</p>
+<table>
+<thead>
+<tr>
+<th align="left">Pattern</th>
+<th align="left">Matches</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>/ab?c</code></td>
+<td align="left"><code>/ac</code> and <code>/abc</code>. <code>?</code> makes the previous character optional</td>
+</tr>
+<tr>
+<td align="left"><code>/ab+c</code></td>
+<td align="left"><code>/abc</code>, <code>/abbc</code>, <code>/abbbc</code>. <code>+</code> means one or more of the previous character</td>
+</tr>
+<tr>
+<td align="left"><code>/ab*cd</code></td>
+<td align="left"><code>/abcd</code>, <code>/abRANDOMcd</code>. <code>*</code> matches any characters in between</td>
+</tr>
+<tr>
+<td align="left"><code>/a(bc)?d</code></td>
+<td align="left"><code>/ad</code> and <code>/abcd</code>. The group <code>bc</code> is optional</td>
+</tr>
+<tr>
+<td align="left"><code>/a(bc)+d</code></td>
+<td align="left"><code>/abcd</code>, <code>/abcbcd</code>. One or more repeats of the group</td>
+</tr>
+</tbody></table>
+<p><code>+</code> and <code>*</code> are not both &quot;the <code>?</code> character.&quot; Each symbol has its own meaning.</p>
+<p>A real regular expression works as the path:</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code>app.<span class="hljs-title function_">get</span>(<span class="hljs-regexp">/user/</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;matched user&quot;</span>);
+});</code></pre></div>
+<h2 id="query-string-and-route-parameters">Query string and route parameters</h2>
+<p>These are different objects.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-comment">// GET /search?name=abc&amp;age=5</span>
+app.<span class="hljs-title function_">get</span>(<span class="hljs-string">&quot;/search&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">json</span>(req.<span class="hljs-property">query</span>); <span class="hljs-comment">// { name: &quot;abc&quot;, age: &quot;5&quot; }</span>
+});</code></pre></div>
+<p><code>req.query</code> comes from the <code>?</code> string. Values arrive as strings.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-comment">// GET /list/42/ada</span>
+app.<span class="hljs-title function_">get</span>(<span class="hljs-string">&quot;/list/:id/:name&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">json</span>(req.<span class="hljs-property">params</span>); <span class="hljs-comment">// { id: &quot;42&quot;, name: &quot;ada&quot; }</span>
+});</code></pre></div>
+<p><code>req.params</code> comes from the <code>:</code> segments in the path. Calling both of these &quot;query params&quot; hides the split. Query is <code>req.query</code>. Route parameters are <code>req.params</code>.</p>
+
+    </article>
+<article class="chapter" id="chapter-16">
+      <p class="kicker">Season 2 · DevTinder · Chapter 16</p>
+      <h1 id="middleware-and-error-handlers">Middleware and error handlers</h1>
+<p>A route can take more than one handler. Each handler is a function <code>(req, res, next)</code>. Calling <code>next()</code> moves to the next one. <code>next()</code> is an ordinary synchronous function call. It does not schedule the rest of the chain for later.</p>
+<p>If a handler neither sends a response nor calls <code>next()</code>, the request stays open until the client gives up. That is a hung request, not an infinite loop.</p>
+<h2 id="one-route-several-handlers">One route, several handlers</h2>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code>app.<span class="hljs-title function_">use</span>(<span class="hljs-string">&quot;/&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;Response from first route handler&quot;</span>);
+}, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;Response from second route handler&quot;</span>);
+});</code></pre></div>
+<p>The client receives <code>Response from first route handler</code>. The second function never runs, because the first did not call <code>next()</code>.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code>app.<span class="hljs-title function_">use</span>(<span class="hljs-string">&quot;/&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res, next</span>) =&gt;</span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;Hello from rh1&quot;</span>);
+  <span class="hljs-title function_">next</span>();
+}, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;Response from second route handler&quot;</span>);
+});</code></pre></div>
+<p>The client receives <code>Response from second route handler</code>. The first handler only logged and continued.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code>app.<span class="hljs-title function_">use</span>(<span class="hljs-string">&quot;/&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res, next</span>) =&gt;</span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;Hello from rh1&quot;</span>);
+  <span class="hljs-title function_">next</span>();
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;Response from first route handler&quot;</span>);
+}, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;Response from second route handler&quot;</span>);
+});</code></pre></div>
+<p><code>next()</code> runs the second handler immediately, and that handler sends the body. Control then returns to the first handler, which calls <code>res.send</code> again. Express throws <code>Cannot set headers after they are sent to the client</code>. The line after <code>next()</code> is not waiting in a queue. It runs as soon as <code>next()</code> returns.</p>
+<p>Handlers may also be nested in arrays. Express walks them in order, and the same <code>next()</code> rule applies. Every function except the one that sends the response is acting as middleware.</p>
+<h2 id="the-same-path-registered-twice">The same path, registered twice</h2>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code>app.<span class="hljs-title function_">get</span>(<span class="hljs-string">&quot;/user&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res, next</span>) =&gt;</span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;first&quot;</span>);
+  <span class="hljs-title function_">next</span>();
+});
+app.<span class="hljs-title function_">get</span>(<span class="hljs-string">&quot;/user&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;second&quot;</span>);
+});</code></pre></div>
+<p>Output is the log <code>first</code>, then the body <code>second</code>.</p>
+<p>If the first handler sends the body and does not call <code>next()</code>, the second handler does not run. Reverse the registration and the same rule applies to whichever function is first.</p>
+<p>If every matching handler calls <code>next()</code> and nobody writes a response, Express falls through to its default handler and responds <code>404 Cannot GET /user</code>.</p>
+<h2 id="middleware-that-guards-a-prefix">Middleware that guards a prefix</h2>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code>app.<span class="hljs-title function_">use</span>(<span class="hljs-string">&quot;/admin&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res, next</span>) =&gt;</span> {
+  <span class="hljs-keyword">const</span> isAdmin = <span class="hljs-literal">true</span>;
+  <span class="hljs-keyword">if</span> (!isAdmin) {
+    <span class="hljs-keyword">return</span> res.<span class="hljs-title function_">status</span>(<span class="hljs-number">403</span>).<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;no admin&quot;</span>);
+  }
+  <span class="hljs-title function_">next</span>();
+});
+
+app.<span class="hljs-title function_">post</span>(<span class="hljs-string">&quot;/admin/add&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;add done&quot;</span>);
+});
+
+app.<span class="hljs-title function_">get</span>(<span class="hljs-string">&quot;/admin/id&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">send</span>(<span class="hljs-string">&quot;get done&quot;</span>);
+});</code></pre></div>
+<p><code>app.use(&quot;/admin&quot;, ...)</code> runs for <code>/admin</code>, <code>/admin/add</code>, and <code>/admin/id</code>, and for every method. <code>next()</code> lets the real route run. A response stops the chain. Register this middleware before the routes it should protect.</p>
+<h2 id="the-number-of-parameters-is-the-api">The number of parameters is the API</h2>
+<p>Express decides what a handler is by <strong>how many parameters it declares</strong>, not by the names.</p>
+<table>
+<thead>
+<tr>
+<th align="left">Declared parameters</th>
+<th align="left">Express treats it as</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>(req, res)</code></td>
+<td align="left">Normal handler</td>
+</tr>
+<tr>
+<td align="left"><code>(req, res, next)</code></td>
+<td align="left">Normal handler</td>
+</tr>
+<tr>
+<td align="left"><code>(err, req, res, next)</code></td>
+<td align="left">Error handler, exactly four</td>
+</tr>
+</tbody></table>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">function</span> <span class="hljs-title function_">guard</span>(<span class="hljs-params">err, req, res</span>) {
+  <span class="hljs-comment">// Three parameters. This is (req, res, next), not an error handler.</span>
+}</code></pre></div>
+<p>Here <code>err</code> is the request, <code>req</code> is the response, and <code>res</code> is <code>next</code>. The names do not save you.</p>
+<p>An error-handling middleware runs only when someone calls <code>next(err)</code>, or when a <strong>synchronous</strong> handler throws. It does not run for an ordinary request. A four-parameter function mounted at <code>/admin</code> is not an admin login check. It is an error handler that never sees a healthy request.</p>
+<h2 id="where-the-error-handler-goes">Where the error handler goes</h2>
+<p>Register it after the routes, with four parameters.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code>app.<span class="hljs-title function_">get</span>(<span class="hljs-string">&quot;/admin/id&quot;</span>, <span class="hljs-function">(<span class="hljs-params">req, res</span>) =&gt;</span> {
+  <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;error in admin get id&quot;</span>);
+});
+
+app.<span class="hljs-title function_">use</span>(<span class="hljs-function">(<span class="hljs-params">err, req, res, next</span>) =&gt;</span> {
+  res.<span class="hljs-title function_">status</span>(<span class="hljs-number">500</span>).<span class="hljs-title function_">send</span>(err.<span class="hljs-property">message</span>);
+});</code></pre></div>
+<p>A sync <code>throw</code> in Express 4 is caught and forwarded to that middleware. A <code>try/catch</code> that already sends a 500 has handled the error itself. It does not also jump to the error middleware unless you call <code>next(err)</code>.</p>
+<p>Express 4 does <strong>not</strong> catch a rejected <code>async</code> handler. An <code>async</code> route needs <code>try/catch</code> and <code>next(err)</code>, or a small wrapper that does that. Express 5 catches rejected promises on its own. This project is Express 4, so the wrapper still matters.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code>app.<span class="hljs-title function_">get</span>(<span class="hljs-string">&quot;/admin/id&quot;</span>, <span class="hljs-title function_">async</span> (req, res, next) =&gt; {
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;error in admin get id&quot;</span>);
+  } <span class="hljs-keyword">catch</span> (err) {
+    <span class="hljs-title function_">next</span>(err);
+  }
+});</code></pre></div>
+<p>Putting the four-parameter function above the route does not catch that route. Express walks the stack downward and only considers error handlers that were registered later.</p>
+
+    </article>
+<article class="chapter" id="chapter-17">
+      <p class="kicker">Season 2 · DevTinder · Chapter 17</p>
+      <h1 id="mongoose-connection-schema-and-models">Mongoose connection, schema, and models</h1>
+<h2 id="connect-then-listen">Connect, then listen</h2>
+<div class="codeblock"><span class="codelang">bash</span><pre class="hljs"><code>npm install mongoose</code></pre></div>
+<p><code>dev-tinders/src/config/database.js</code> connects with:</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">await</span> mongoose.<span class="hljs-title function_">connect</span>(<span class="hljs-string">&quot;mongodb://localhost:27017/devTinders&quot;</span>);</code></pre></div>
+<p>The path segment <code>devTinders</code> is the database name. MongoDB creates it when the first document is written.</p>
+<p><code>mongodb://localhost:27017</code> with no database name connects to the same local server and selects the default database, which is <code>test</code>. It is not a special &quot;cluster mode.&quot; The host is the server, whether that server is a laptop or a replica set. The path is the database.</p>
+<p>Call <code>connectDB()</code> and wait for it before <code>app.listen</code>. A server that accepts requests before the connection is up can only fail those requests.</p>
+<h2 id="schema-and-model">Schema and model</h2>
+<p>A schema describes the fields, their types, and the rules. A model is the constructor compiled from that schema, bound to a collection. <code>dev-tinders/src/model/user.js</code> compiles the <code>User</code> model. Mongoose pluralizes the name, so the collection is <code>users</code>.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">const</span> mongoose = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;mongoose&quot;</span>);
+
+<span class="hljs-keyword">const</span> userSchema = <span class="hljs-keyword">new</span> mongoose.<span class="hljs-title class_">Schema</span>(
+  {
+    <span class="hljs-attr">firstName</span>: { <span class="hljs-attr">type</span>: <span class="hljs-title class_">String</span>, <span class="hljs-attr">required</span>: <span class="hljs-literal">true</span> },
+    <span class="hljs-attr">emailId</span>: { <span class="hljs-attr">type</span>: <span class="hljs-title class_">String</span>, <span class="hljs-attr">required</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">unique</span>: <span class="hljs-literal">true</span> }
+  },
+  { <span class="hljs-attr">timestamps</span>: <span class="hljs-literal">true</span> }
+);
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = mongoose.<span class="hljs-title function_">model</span>(<span class="hljs-string">&quot;User&quot;</span>, userSchema);</code></pre></div>
+<p><code>timestamps: true</code> adds <code>createdAt</code> and <code>updatedAt</code>. Mongoose sets <code>createdAt</code> on insert and refreshes <code>updatedAt</code> on <code>save()</code> and on query updates such as <code>findByIdAndUpdate</code>. You do not pass the option again on each call. Pass <code>{ timestamps: false }</code> only when one particular write should leave the clock alone.</p>
+
+    </article>
+<article class="chapter" id="chapter-18">
+      <p class="kicker">Season 2 · DevTinder · Chapter 18</p>
+      <h1 id="the-api-and-mongoose-writes">The API and Mongoose writes</h1>
+<h2 id="reading-a-json-body">Reading a JSON body</h2>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code>app.<span class="hljs-title function_">use</span>(express.<span class="hljs-title function_">json</span>());</code></pre></div>
+<p><code>express.json()</code> parses a JSON request body onto <code>req.body</code>. Without it, <code>req.body</code> is <code>undefined</code> for a JSON post.</p>
+<p><code>app.use</code> registers it for requests that reach this point in the stack. Put it <strong>before</strong> the routes that read <code>req.body</code>. A route registered above it does not see the parser.</p>
+<p>The middleware does not run application code for you, and it does not validate the shape of the JSON. It only parses.</p>
+<h2 id="writing-and-reading-documents">Writing and reading documents</h2>
+<table>
+<thead>
+<tr>
+<th align="left">Method</th>
+<th align="left">What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>new User(fields).save()</code></td>
+<td align="left">Validates, then inserts a new document. On a document that was already loaded, <code>save()</code> updates it</td>
+</tr>
+<tr>
+<td align="left"><code>User.create(fields)</code></td>
+<td align="left">Same idea as a shortcut: validate and insert</td>
+</tr>
+<tr>
+<td align="left"><code>User.find(filter)</code></td>
+<td align="left">An array of matches. An empty array when nothing matches</td>
+</tr>
+<tr>
+<td align="left"><code>User.findOne(filter)</code></td>
+<td align="left">The first match, or <code>null</code>. Not an array</td>
+</tr>
+<tr>
+<td align="left"><code>User.findById(id)</code></td>
+<td align="left"><code>findOne({ _id: id })</code></td>
+</tr>
+<tr>
+<td align="left"><code>User.findByIdAndUpdate(id, update, options)</code></td>
+<td align="left">Updates one document by id</td>
+</tr>
+<tr>
+<td align="left"><code>User.findByIdAndDelete(id)</code></td>
+<td align="left">Deletes one document by id and returns it</td>
+</tr>
+</tbody></table>
+<p><code>find</code> and <code>findOne</code> do not return the documents directly. They return a thenable Query. <code>await</code> runs it. Forgetting <code>await</code> means you send the Query object, not the rows.</p>
+<p><code>findByIdAndUpdate</code> has two defaults that surprise people:</p>
+<ul>
+<li>It returns the document from <strong>before</strong> the update. Pass <code>{ new: true }</code> to get the updated document.</li>
+<li>It does <strong>not</strong> run schema validators. Pass <code>{ runValidators: true }</code> when the update should obey the schema.</li>
+</ul>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">const</span> user = <span class="hljs-keyword">await</span> <span class="hljs-title class_">User</span>.<span class="hljs-title function_">findByIdAndUpdate</span>(
+  id,
+  { <span class="hljs-attr">about</span>: <span class="hljs-string">&quot;updated&quot;</span> },
+  { <span class="hljs-attr">new</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">runValidators</span>: <span class="hljs-literal">true</span> }
+);</code></pre></div>
+<p>Signup in this project builds the user from named fields and then <code>save()</code>s. Feed uses <code>User.find({})</code>. Login uses <code>User.findOne({ emailId })</code>.</p>
+
+    </article>
+<article class="chapter" id="chapter-19">
+      <p class="kicker">Season 2 · DevTinder · Chapter 19</p>
+      <h1 id="validation-and-sanitization">Validation and sanitization</h1>
+<p>Validation rejects bad values. Sanitization cleans values you are willing to store, such as trimming whitespace or lowercasing an email. Mongoose can do both in the schema. Some rules still belong in the route, because they depend on the request rather than on one field.</p>
+<h2 id="what-the-schema-actually-runs">What the schema actually runs</h2>
+<p>On <code>User</code> in <code>dev-tinders/src/model/user.js</code>:</p>
+<ul>
+<li><code>required</code>, <code>min</code>, <code>max</code>, <code>minLength</code>, <code>maxLength</code>, and <code>enum</code> are validators.</li>
+<li><code>lowercase: true</code> and <code>trim: true</code> are setters. They change the value when it is assigned.</li>
+<li><code>unique: true</code> is <strong>not</strong> a validator. It asks MongoDB for a unique index. A duplicate insert fails later with a MongoDB duplicate-key error (<code>E11000</code>), not with a Mongoose validation message.</li>
+<li>A custom <code>validate(value)</code> function runs during document validation.</li>
+</ul>
+<p>Document validation runs on <code>save()</code>, <code>create()</code>, and <code>validate()</code>. It does <strong>not</strong> run only on insert. Loading a document, changing it, and calling <code>save()</code> validates it again.</p>
+<p>Query helpers skip it. <code>findByIdAndUpdate</code> and <code>updateOne</code> do not run validators unless the call passes <code>{ runValidators: true }</code>.</p>
+<p><code>unique</code> also does nothing until the index exists. If the collection was created before <code>unique: true</code> was added, build the index: restart against an empty collection, call <code>User.syncIndexes()</code>, or create the index in MongoDB Compass. Duplicates that are already stored will stop the index from building until you remove them.</p>
+<h2 id="check-the-plain-password-then-hash-it">Check the plain password, then hash it</h2>
+<p>The password <code>validate</code> hook uses <code>validator.isStrongPassword</code>. That check has to see the password the human typed.</p>
+<p><code>isStrongPassword</code> defaults to at least 8 characters, one lowercase letter, one uppercase letter, one number, and one symbol. A bcrypt hash is 60 characters and usually contains <code>$</code>, digits, and both cases, so the <strong>hash</strong> often passes the check even when the original password was <code>password</code>. Hashing first and then saving through this schema does not enforce password strength.</p>
+<p>Validate the plain string in the route, or hash in a pre-save hook after Mongoose has validated the plain value. Do not point <code>isStrongPassword</code> at a hash.</p>
+<h2 id="a-rule-that-needs-the-whole-request">A rule that needs the whole request</h2>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">if</span> ((req.<span class="hljs-property">body</span>?.<span class="hljs-property">skills</span>?.<span class="hljs-property">length</span> ?? <span class="hljs-number">0</span>) &gt; <span class="hljs-number">10</span>) {
+  <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Skills cannot be more than 10&quot;</span>);
+}</code></pre></div>
+<p><code>req.body?.skills.length</code> still throws when <code>skills</code> is missing, because <code>?.</code> stops at <code>skills</code> and the next <code>.length</code> reads <code>undefined</code>. Optional-chain the property you are about to read: <code>req.body?.skills?.length</code>.</p>
+<h2 id="the-validator-package">The validator package</h2>
+<div class="codeblock"><span class="codelang">bash</span><pre class="hljs"><code>npm install validator</code></pre></div>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">const</span> validator = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;validator&quot;</span>);
+
+<span class="hljs-attr">emailId</span>: {
+  <span class="hljs-attr">type</span>: <span class="hljs-title class_">String</span>,
+  <span class="hljs-attr">required</span>: <span class="hljs-literal">true</span>,
+  <span class="hljs-attr">unique</span>: <span class="hljs-literal">true</span>,
+  <span class="hljs-attr">trim</span>: <span class="hljs-literal">true</span>,
+  <span class="hljs-attr">lowercase</span>: <span class="hljs-literal">true</span>,
+  <span class="hljs-title function_">validate</span>(<span class="hljs-params">value</span>) {
+    <span class="hljs-keyword">if</span> (!validator.<span class="hljs-title function_">isEmail</span>(value)) {
+      <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Invalid email address: &quot;</span> + value);
+    }
+  }
+}</code></pre></div>
+<p>Keep a custom check in its own function when the same rule is used by more than one schema. The schema stays readable, and the rule can be unit tested without MongoDB.</p>
+
+    </article>
+<article class="chapter" id="chapter-20">
+      <p class="kicker">Season 2 · DevTinder · Chapter 20</p>
+      <h1 id="hashing-passwords">Hashing passwords</h1>
+<p>Passwords are <strong>hashed</strong>, not encrypted. Encryption is reversible: anyone with the key can read the password back. A hash is one-way. bcrypt stores a salted, slow hash so a stolen database does not reveal the passwords and a guessing attack is expensive.</p>
+<div class="codeblock"><span class="codelang">bash</span><pre class="hljs"><code>npm install bcrypt</code></pre></div>
+<p>bcrypt is a native addon. The cost argument is a power of two. <code>10</code> means <code>2^10</code> rounds of work. Higher is slower for attackers and slower for every login.</p>
+<h2 id="sign-up">Sign up</h2>
+<p>Validate the plain password first. Then hash. Then store the hash in <code>password</code>. Never write <code>req.body.password</code> into the database as-is.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">const</span> { firstName, lastName, emailId, password } = req.<span class="hljs-property">body</span>;
+<span class="hljs-keyword">const</span> passwordHash = <span class="hljs-keyword">await</span> bcrypt.<span class="hljs-title function_">hash</span>(password, <span class="hljs-number">10</span>);
+
+<span class="hljs-keyword">const</span> user = <span class="hljs-keyword">new</span> <span class="hljs-title class_">User</span>({
+  firstName,
+  lastName,
+  emailId,
+  <span class="hljs-attr">password</span>: passwordHash
+});
+<span class="hljs-keyword">await</span> user.<span class="hljs-title function_">save</span>();</code></pre></div>
+<p>Take the fields you intend to store. <code>new User(req.body)</code> is mass assignment: a client can send <code>createdAt</code>, a role, or any other path your schema allows and have it persisted. Destructuring the allow-list is the fix.</p>
+<h2 id="log-in">Log in</h2>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">const</span> user = <span class="hljs-keyword">await</span> <span class="hljs-title class_">User</span>.<span class="hljs-title function_">findOne</span>({ emailId });
+<span class="hljs-keyword">if</span> (!user) {
+  <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Invalid credentials&quot;</span>);
+}
+
+<span class="hljs-keyword">const</span> isMatch = <span class="hljs-keyword">await</span> bcrypt.<span class="hljs-title function_">compare</span>(password, user.<span class="hljs-property">password</span>);
+<span class="hljs-keyword">if</span> (!isMatch) {
+  <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;Invalid credentials&quot;</span>);
+}</code></pre></div>
+<p>Use the same response for an unknown email and a wrong password. <code>User not found</code> and <code>Wrong password</code> tell an attacker which emails are registered. <code>Invalid credentials</code> does not.</p>
+<p><code>bcrypt.compare</code> checks the plain password against the stored hash. It does not decrypt anything.</p>
+<p>When a route returns a user, omit the hash. <code>res.send(user)</code> from <code>GET /user</code> currently sends <code>password</code> along with the profile. Select it out, or delete it from the object, before the response.</p>
+<div class="codeblock"><span class="codelang">js</span><pre class="hljs"><code><span class="hljs-keyword">const</span> safeUser = user.<span class="hljs-title function_">toObject</span>();
+<span class="hljs-keyword">delete</span> safeUser.<span class="hljs-property">password</span>;
+res.<span class="hljs-title function_">send</span>(safeUser);</code></pre></div>
+
+    </article>
+</body>
+</html>
